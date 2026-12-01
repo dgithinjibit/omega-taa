@@ -499,13 +499,13 @@ class EducationUnit:
         support_request: Literal["auto", "question", "hint", "worked_example", "explain"],
     ) -> tuple[TeachingIntent, Atom]:
         query = (
-            f"!(psi-step {json.dumps(support_request)} {turn_number} "
+            f"!(edu-step {json.dumps(support_request)} {turn_number} "
             f"{json.dumps(step.sub_strand_id)})"
         )
         try:
             results = learner.metta.run(query)
         except RuntimeError as error:
-            raise PolicyExecutionError("The MeTTa OpenPsi selection failed.") from error
+            raise PolicyExecutionError("The MeTTa policy execution failed.") from error
 
         if len(results) != 1 or len(results[0]) != 1:
             raise PolicyExecutionError("The MeTTa selector returned an ambiguous intent.")

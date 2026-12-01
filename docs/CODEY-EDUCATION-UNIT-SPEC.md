@@ -1,8 +1,8 @@
 # Codey Education Unit — Product and Technical Specification
 
-**Status:** Draft MVP contract; Hyperon/MeTTa is the selected sole runtime,
-with explicit Atomese metadata links for GroundedLink, STI, and LTI  
-**Version:** 0.1  
+**Status:** Phase 2 architecture baseline; integration is not complete. The
+active service remains the Phase 1 implementation described in section 10.
+**Version:** 0.2
 **Date:** 2026-12-01  
 **Intended use:** Align on the Education Unit behavior, runtime boundary, and
 remaining gates before connecting it to a robot.
@@ -15,10 +15,13 @@ should help a student explore, build, explain, and debug; it must not replace a
 teacher, claim to know a child's ability or emotional state, or take control of
 the robot.
 
-The **Education Unit** is a bounded cognitive component, not a claim that the
-repository contains an AtomSpace/DAS learner model, ECAN, or a Hyperon
-MindAgent. Its MVP uses Hyperon/MeTTa as the sole runtime and isolates
-education-specific policy and data from general-purpose agent capabilities.
+The **Education Unit** is a bounded cognitive component. Phase 2 targets the
+actual OpenPsi implementation in OpenCog's `opencog/openpsi` module, running
+with an OpenCog AtomSpace and coordinated with ECAN and PLN. MOSES is an
+offline policy-evolution stage. This is not the separate
+`iCog-Labs-Dev/hyperon-openpsi` MeTTa experiments repository. The active
+service remains a Hyperon/MeTTa Phase 1 prototype; it does not yet run the
+OpenCog OpenPsi engine or the Phase 2 cognitive pipeline.
 
 ### Product outcome
 
@@ -94,29 +97,17 @@ https://www.magicschool.ai/magicstudent
 
 ## 4. Scope
 
-### First vertical slice (MVP target)
+### Phase 1 baseline (currently implemented)
 
 - One teacher-approved curriculum step and one short practice activity.
 - One learner in a teacher-started session.
-- The pinned curriculum JSON is the sole source for a versioned, read-only
-  curriculum graph. A loader imports its concepts, outcomes, provenance, and
-  source-supported relationships as Atomese into an education-only AtomSpace.
-- A deterministic, testable MeTTa OpenPsi-inspired selector scores five
-  hard-coded pedagogical schematics. A learner may explicitly request a
-  question, hint, worked example, or explanation; `auto` uses the session-turn
-  scaffold (question on turn 1, hint on turn 2, explain from turn 3). The
-  selector does not infer a learner state from text. Teacher pause, handoff,
-  out-of-scope request, or runtime uncertainty remains a boundary control.
-- MeTTa returns a structured intent and approved curriculum references. Python
-  calls the configured LLM only to render that intent in learner-facing
-  language. The LLM cannot choose the move, alter the curriculum, or assess
-  the learner. Its result returns as a typed `GroundedLink` associated with
-  the originating intent and curriculum version.
-- Every MVP interaction is recorded as a structured episodic atom with
-  session-local STI/LTI values. Synthetic development/evaluation sessions may
-  retain the complete synthetic input and response for reproducibility. The
-  MVP does not write those episodes to durable or shared memory; real learner
-  text and durable retention remain disabled until separately approved.
+- The pinned curriculum JSON is imported as Atomese into an isolated Hyperon
+  AtomSpace.
+- A hand-written MeTTa selector uses five fixed schematics and an optional
+  user-selected response style or turn-count scaffold.
+- Python calls Groq to render the selected intent. Hyperon stores bounded,
+  session-local episodes with explicit STI/LTI metadata links.
+- This is a prototype, not an OpenPsi, ECAN, PLN, or MOSES integration.
 - Turn state and episodes are temporary, isolated to one learner and one
   lesson session, and cleared when that session ends.
 - Text input/output for the first integration. No camera, microphone, face or
@@ -124,11 +115,78 @@ https://www.magicschool.ai/magicstudent
 - Teacher can pause or end the session; technical failure is visible and does
   not trigger a pretend/offline tutor.
 
-The `auto` threshold schedule is intentionally mechanical rather than a
-mastery estimate. An explicit support request is a preference, not evidence of
-ability, emotion, or learning. A correct answer, repeated attempt, STI/LTI
-value, or generated response must not be presented as proof of learning or
-used to label a learner.
+### Phase 2 target (this specification)
+
+- Use the actual [OpenCog OpenPsi module](https://github.com/opencog/opencog/tree/master/opencog/openpsi)
+  and its OpenCog AtomSpace, Python/Cython or Scheme API, components, goals,
+  rules, and action selectors. Do not label a custom MeTTa scorer or the
+  separate `hyperon-openpsi` experiments as OpenPsi.
+- Put OpenCog ECAN attention allocation and a tested, OpenPsi-compatible PLN
+  engine in the live evidence path. They must operate over the same versioned
+  AtomSpace facts with evidence provenance and bounded inference. The PLN
+  implementation is not yet selected and is a release blocker. The current
+  Hyperon STI/LTI metadata links are not ECAN attention values.
+- Make the action decision from the interaction of OpenPsi demands and
+  schematics, ECAN-selected context, and PLN-derived evidence. A learner's
+  support preference may be an explicit observation in that context, not a
+  direct command that bypasses action selection. Safety, curriculum scope,
+  and teacher pause/handoff controls remain higher priority.
+- Use MOSES as an offline policy-search/evolution stage over reviewed
+  synthetic or separately approved evaluation data. MOSES produces versioned
+  candidate schematics/policies for evaluation and educator approval; it does
+  not evolve or replace the active policy during an individual learner turn.
+- Keep the LLM outside cognitive decisions. It verbalizes the selected action
+  using the selected curriculum and structured evidence, and cannot change the
+  policy decision or create PLN premises.
+- Record an auditable decision trace: source evidence and provenance, ECAN
+  attention result, PLN premises/rules/conclusions and truth values, OpenPsi
+  demands/modulators/schematic/action-plan result, policy and curriculum
+  versions, grounding result, and safety/teacher overrides.
+
+The Phase 2 design is not permission to infer emotion, motivation, attention,
+ability, or mastery from learner text, voice, video, or behavior. Demand
+updates may use objective interaction events, validated exercise results, and
+explicit learner or teacher inputs only. Missing evidence remains unknown.
+
+### Compatibility and component reality
+
+- The cited `opencog/opencog` `master` revision inspected for this
+  specification is
+  [`ae68bda779f16571bb017b8d3ea56ff8f50a822f`](https://github.com/opencog/opencog/commit/ae68bda779f16571bb017b8d3ea56ff8f50a822f).
+  Its `examples/openpsi` README requires building and installing OpenCog. The
+  Python example imports `opencog.openpsi`, creates an `OpenPsi` instance over
+  an `AtomSpace`, then creates goals/components/rules and runs them. The
+  Scheme example loads `(opencog openpsi)` and uses `psi-component`,
+  `psi-goal`, `psi-rule`, and `psi-run`.
+- The OpenPsi implementation lives in `opencog/openpsi` (C++/Scheme), with
+  Cython bindings in `opencog/cython/opencog/openpsi.pyx`. It is a Classic
+  OpenCog AtomSpace runtime, not Hyperon MeTTa. This application currently
+  pins `hyperon==0.2.10`; the two runtimes cannot be treated as one shared
+  AtomSpace or swapped by renaming the current MeTTa selector.
+- The [OpenCog Attention Allocation subsystem](https://github.com/opencog/attention)
+  documents ECAN and requires the OpenCog AtomSpace. The inspected revision is
+  [`96107652e1cf72747e69fcd2a20ffb6edba562d2`](https://github.com/opencog/attention/commit/96107652e1cf72747e69fcd2a20ffb6edba562d2).
+  Pin it with the selected AtomSpace/OpenPsi build and test that its attention
+  results affect the same OpenPsi decision context.
+- The [Classic OpenCog PLN repository](https://github.com/opencog/pln) says
+  that version is no longer maintained and points to Hyperon PLN. Its
+  inspected revision is
+  [`a2e1354aa37f67952218b42e15686f8dc1629418`](https://github.com/opencog/pln/commit/a2e1354aa37f67952218b42e15686f8dc1629418).
+  Hyperon PLN is a separate runtime and cannot be assumed to share the
+  Classic OpenCog AtomSpace. A supported PLN engine compatible with the
+  selected OpenPsi/AtomSpace build is still a release blocker; do not claim
+  PLN participates in decisions until one is selected and tested.
+- MOSES is a distinct policy-search engine, not part of the cited
+  `examples/openpsi` runtime. The inspected [`opencog/moses` revision
+  f88ccd3279f3dd853e8c23103be5376a0e7eafc1](https://github.com/opencog/moses/commit/f88ccd3279f3dd853e8c23103be5376a0e7eafc1)
+  documents a C++ evolutionary program learner and native build prerequisites.
+  Its executable interface, data contract, and interoperability with
+  OpenPsi policy artifacts remain to be selected and validated. It must
+  remain offline.
+- The current environment does not have `opencog.openpsi` installed. Phase 2
+  therefore requires an explicit OpenCog build/runtime integration and
+  migration plan; do not make a non-runnable import the default or silently
+  replace the working Phase 1 path.
 
 The Grade 6–12 curriculum snapshot already in this repository is a candidate
 source, not automatic approval for every school or Codey pilot. The specific
@@ -149,37 +207,38 @@ to be selected with an educator.
 
 ### Explicitly deferred
 
-- MOSES or any online/evolutionary optimization of tutoring policy.
-- Integration with the external `hyperon-openpsi` implementation, continuous
-  demand updaters, modulators, and multi-turn action planning. The MVP's
-  OpenPsi-inspired scorer only uses an explicit support preference or the
-  existing objective turn counter.
-- ECAN-based attention allocation, inferred engagement, or affective
-  monitoring.
+- Online MOSES optimization or policy changes during a learner session.
+- Emotion, motivation, engagement, personality, or learning-style inference.
 - Arbitrary learner-text atomization used to diagnose misconceptions.
 - Persistent episodic transcript memory.
 - Cross-student learning, global memory writes, open internet access, and
   autonomous robot action.
 
-## 5. Target architecture
+## 5. Phase 2 target architecture
 
-The implemented boundary uses Hyperon/MeTTa as the sole active cognitive
-runtime; Omega is not part of the serving path. Hyperon 0.2.10 is pinned, and
-the project supports CPython 3.11-3.12 because that is the published wheel
-range used by this MVP.
+This is the target architecture, not a description of the current service.
+The serving path remains FastAPI, Hyperon 0.2.10, the Phase 1 MeTTa selector,
+and Groq until the OpenCog build and Phase 2 migration pass the compatibility
+gates. Phase 2 uses the Classic OpenCog AtomSpace for OpenPsi, ECAN, and PLN;
+Hyperon remains a separate Phase 1 runtime and is not the Phase 2 AtomSpace.
 
 ```text
-Codey interaction surface
-    → Teacher-controlled session adapter
-    → Education Unit boundary
-        ├─ JSON curriculum → Atomese loader → education-only AtomSpace
-        ├─ Session-local learner evidence and episodic atoms
-        ├─ MeTTa OpenPsi-inspired selector → scored schematic and intent
-        └─ Explicit teacher handoff / pause
-    → Hyperon/MeTTa runtime (sole policy and AtomSpace runtime)
-    → Python grounding adapter → Groq
-    → explicit GroundedLink Atomese expression + learner-facing response
-    → Separate teacher trace
+Learner interaction + teacher/session context
+    → authenticated Education Unit boundary (pause/scope/roster gates)
+    → provenance-bearing observations in isolated OpenCog AtomSpace
+        ├─ ECAN → allocate attention over eligible curriculum/evidence atoms
+        ├─ PLN → derive bounded, provenance-bearing symbolic evidence
+        └─ OpenPsi → update approved demands/modulators, match schematics,
+                     plan/select a pedagogical action
+    → safety and teacher override gate
+    → constrained LLM grounding of the selected action (language only)
+    → response + complete decision trace + session episode
+
+Approved offline evaluation data
+    → MOSES policy search
+    → candidate schematics/policy version
+    → offline evaluation + educator approval + rollbackable release
+    → versioned policy consumed by OpenPsi (not changed during a learner turn)
 ```
 
 ### 5.1 Curriculum graph
@@ -202,187 +261,128 @@ Codey interaction surface
 
 - Keep learner evidence in an education-only namespace, partition, or store
   that is not shared with general agent memory or another learner.
-- In the first slice, use only ephemeral session state; do not create a durable
-  profile.
+- Phase 2 continues to use ephemeral, lesson-scoped state by default; do not
+  create a durable learner profile as part of cognitive-engine integration.
 - If durable state is later approved, store the minimum structured evidence
   needed for the agreed learning purpose, with provenance, time, curriculum
   version, and deletion controls. Do not retain raw transcripts by default.
+- Candidate state inputs are objective session facts (for example a
+  teacher-approved exercise result), explicit learner preference, teacher
+  configuration, and timestamps. Free text is untrusted content, not a
+  validated fact or a demand value. Any extraction of facts requires a
+  declared schema, provenance, confidence, and independent validation.
 - A TruthValue or similar numeric estimate must not be called “mastery” until
   its meaning, calibration, evidence sources, decay, and uncertainty have been
   defined and evaluated. One response must never produce a consequential
   learner label.
 
-### 5.3 OpenPsi-style action selection and Socratic execution
+### 5.3 Attention, inference, and OpenPsi action selection
 
-- The MVP implements a small, deterministic, inspectable MeTTa selector with
-  five hard-coded schematics: `ask-diagnostic-question`,
-  `offer-next-step-hint`, `offer-worked-example`, `explain-another-way`, and
-  `follow-session-scaffold`. The first four select their matching action from
-  the learner's explicit `support_request`; `auto` selects the last schematic
-  and applies the session-turn scaffold.
-- Available moves are `question`, `hint`, `worked-example`, and `explain`.
-  With `auto`, turn 1 selects `question`, turn 2 selects `hint`, and turn 3+
-  selects `explain`. Turn count is isolated to the active lesson and advances
-  only after successful grounding.
-- Every candidate receives a demand score in MeTTa:
-  `max(demand_level - target, 0) x schematic_strength`. The explicit requested
-  support level is 1.0; the `auto` scaffold level is 0.8; target is 0.3 and
-  schematic strength is 0.8. Thus explicit requests score 0.56 and the
-  turn-based `auto` candidate scores 0.40. These are selection weights, not
-  calibrated probabilities, learner measures, or confidence in an outcome.
-- `support_request` is a bounded enum supplied separately from free text:
-  `auto`, `question`, `hint`, `worked_example`, or `explain`. It expresses a
-  requested response style only. No emotion, engagement, certainty, mastery,
-  or learning progress is inferred or updated.
-- The selected move, schematic ID, goal, demand score, support request, turn,
-  and curriculum step are returned in a schema-validated intent and included
-  in the session-local Atomese episode. Python validates the response and
-  grounds it; it does not select the action.
-- Teacher handoff, stop, pause, invalid curriculum selection, and runtime
-  failure are boundary controls, not additional tutoring moves. They must
-  override generation and fail explicitly.
-- The policy returns a schema-validated intent plus approved curriculum IDs.
-  Python passes only that intent, the approved references, and the minimum
-  rendering context to the LLM. The LLM may render the intent but cannot
-  change its branch, invent facts, or claim a learning outcome was achieved.
-- Return the model's rendered text in a typed `GroundedLink` that retains the
-  intent and curriculum/version provenance; do not treat model prose as a
-  symbolic inference or as evidence that the policy ran.
+Phase 2 must use the named engines for distinct, inspectable responsibilities.
+They cooperate in symbolic context and action selection; they are not synonyms
+or competing language generators.
 
-#### OpenPsi model and future extensions
-
-OpenPsi is the motivation-driven **action-selection** concept: it chooses
-which eligible pedagogical procedure to run given context and demands. It
-answers “what should the tutor do next?”; the Socratic execution and
-constrained language-grounding step carry out the selected move. In this MVP,
-the hand-written MeTTa rules implement an OpenPsi-inspired Phase 1, not the
-external Hyperon OpenPsi runtime. ECAN is not required.
-
-| Layer | Intended role | MVP status |
+| Component | Phase 2 responsibility | Output consumed by |
 | --- | --- | --- |
-| ECAN or other validated relevance filter | Identify relevant session evidence, if available. | Not implemented; not a prerequisite for OpenPsi. |
-| MeTTa OpenPsi-inspired selector | Rank the five hard-coded schematics using explicit support preference and turn-based default. | Active, deterministic Phase 1; not a full OpenPsi runtime. |
-| Socratic execution and grounding | Express the selected question, hint, worked example, or explanation in learner-facing language. | Active; the language model only renders intent. |
-| PLN | Support validated symbolic inference where needed. | Not a general learner-state assessor. |
-| MOSES | Potentially optimize policy from approved offline evidence. | Deferred; no online policy evolution. |
+| ECAN | Allocate attention across eligible, provenance-bearing atoms in the current lesson/session, using a verified ECAN implementation. | PLN and OpenPsi context construction. |
+| PLN | Derive or query bounded symbolic conclusions from approved evidence; preserve premises, inference rule, truth value, and evidence IDs. | OpenPsi demand/context update and decision trace. |
+| OpenCog OpenPsi | Update defined demands/modulators, match cognitive schematics, plan toward pedagogical goals, and select the next permitted action. | Safety/teacher gate and language grounding. |
+| MOSES | Search/evolve candidate policy or schematic parameters offline against an approved objective and evaluation set. | Reviewed, versioned policy release loaded by OpenPsi. It is not called synchronously per learner turn. |
+| LLM | Render the already selected action in curriculum-grounded language. | Learner-facing response only. |
 
-An OpenPsi Cognitive Schematic can be described as
-`(context & procedure) -> goal`. For example, “if the learner asks for another
-example, offer a worked example to support the current lesson objective.”
-The MeTTa rules implement this example as a named schematic with a configured
-strength and goal. The current policy does not create native OpenPsi
-`ImplicationLink`/`GoalLink` structures or use Hyperon's attention values.
+Use OpenPsi's actual OpenCog implementation in
+[`opencog/openpsi`](https://github.com/opencog/opencog/tree/master/opencog/openpsi),
+not a hand-written MeTTa facsimile or the similarly named
+`hyperon-openpsi` experiments. Its upstream examples define grounded
+procedures, goals, components, and `psi-rule`s, then run each component with
+OpenPsi's action selector. The education integration must adapt that API to
+approved lesson/session state and expose the selected rule, goal, action, and
+trace. Build and pin a tested OpenCog revision before making it the active
+backend.
 
-Other demand signals and target bands remain future design examples and would
-require educator, runtime, and evaluation review before implementation:
+Cognitive Schematics are versioned policy data represented in the selected
+AtomSpace, with context, procedure, goal, provenance, and evaluated strength.
+They may be authored or proposed by MOSES, but only policy versions that pass
+offline evaluation and educator approval become active. The app must not
+prescribe a fixed `question → hint → explain` schedule as the decision engine.
+The engine may select those or other approved procedures according to
+context, demands, and evidence.
 
-| Candidate demand | Illustrative target | Safe interpretation |
-| --- | --- | --- |
-| `mastery-progress` | `[0.6, 1.0]` | A validated session objective signal, not a mastery score or learner label. |
-| `engagement` | `[0.4, 1.0]` | Observable interaction indicators only; do not infer attention or motivation. |
-| `frustration` | `[0.0, 0.3]` | Only an explicit, optional learner-reported signal; never infer emotion from text, voice, or behavior. |
-| `certainty` | `[0.5, 0.9]` | The system's calibrated confidence in a strategy or evidence, not confidence attributed to the learner. |
-| `session-time` | `[0.0, 0.8]` | An objective session-progress signal used to consider review or wrap-up. |
+Demand definitions must have explicit sources, units/ranges, update/reset
+rules, and uncertainty handling. Phase 2 may use objective lesson progress
+from validated exercise results, explicit requests for support, teacher-set
+session phase, elapsed session time, and calibrated system-side evidence
+confidence. Do not create frustration, engagement, emotional-tone, or
+learner-certainty demands from text/voice/behavior. Do not claim that a
+session-local state is a durable learner model.
 
-These future demand names and ranges are not implemented or approved learner
-measures. Any demand updater must use only defined, proportionate,
-session-local evidence; avoid surveillance and persistent profiling; and treat
-missing evidence as unknown. Candidate future modulators include
-`session-phase` and an explicitly configured or learner-selected pace. Do not
-infer affective tone or claim that the tutor has feelings.
-
-The Phase 1 selection cycle scores the four action schematics using the
-explicit support request, or a deterministic turn-based demand in `auto`
-mode, then returns the selected intent to the existing execution and
-grounding boundary. It has no modulators, cross-cycle urgency accumulation,
-exploration, or learned policy. Thompson sampling is not implemented.
-
-Potential future demand updaters, modulators, and action planners are distinct
-from the current scorer. PLN may support validated symbolic inference, while
-OpenPsi provides explicit demand/urgency dynamics and a direct procedure
-selection path; neither substitutes for the other. Any future learner-state
-input must be explicit or validated, session-local, and non-consequential.
-
-The external `hyperon-openpsi` project is not a dependency; its action planner,
-demand updater, and modulator updater are not integrated. Their interfaces and
-compatibility with this pinned Hyperon runtime have not been verified. A
-feeling updater must not infer a learner's emotional state or imply that the
-tutor has feelings. A future planner must remain within the same teacher,
-curriculum, and session boundaries.
-
-The five Phase 1 schematics and score are not yet educator-validated.
-Subsequent stages could add reviewed modulators and multi-turn planning, then
-offline policy evolution only with approved data, evaluation, human approval,
-rollback, and a separate safety review. Any external integration must verify
-API compatibility, isolation and failure behavior, and must not give learner
-input access to general-purpose tools.
-
-#### Runtime decision and compatibility boundary
-
-Hyperon/MeTTa 0.2.10 is the selected sole runtime. Its Python API does not
-provide a `GroundedLink` class or Classic AtomSpace attention-value interface.
-Accordingly, this MVP uses typed application models and explicit Atomese links
-named `GroundedLink`, `STI`, and `LTI`, loaded and queried through Hyperon.
-These names do not claim native Classic AtomSpace link or attention semantics.
-The runtime is pre-alpha; Python support is intentionally constrained to
-3.11-3.12, and upgrades require compatibility and test review.
+The selected action is a pedagogical proposal, not authorization for
+consequential action. Curriculum bounds, safety policy, teacher pause/handoff,
+and explicit failure handling override OpenPsi. The LLM cannot override these
+gates or backfill missing PLN/ECAN evidence.
 
 ### 5.4 Episodic interaction memory
 
-- Record each MVP interaction as a structured episode in the education-only,
-  session-local AtomSpace. Include an episode ID, session and curriculum
-  version, turn number, selected intent, approved content references,
-  timestamps, grounding result, and STI/LTI fields. STI/LTI are attention or
-  recency metadata only; they are not confidence, correctness, mastery, or
-  learner-trait scores.
-- Synthetic development/evaluation runs may include complete synthetic input
-  and response text so test outcomes can be reproduced. The in-memory episode
-  store is bounded and is cleared at session end. Never write these episodes
-  to general agent memory, a shared AtomSpace, or durable storage.
-- Real learner data is not enabled by this synthetic-data allowance. Before
-  any real student text is captured or retained, require a separate documented
-  privacy/retention approval and a verified deletion path; otherwise omit raw
-  text and keep durable logging disabled.
-- In this implementation, STI is a deterministic session-recency metadata
-  value starting at 1000 and decreasing by 100 per turn (floor 0); LTI remains
-  0. Both are explicit Atomese links, not Hyperon attention values or
-  Classic-AtomSpace semantics. They are implementation metadata, not learner
-  scores, and require educator/runtime review before changing.
-- At most 100 episodes per learner are kept in the AtomSpace, with a bounded
-  100-item process feed; ending or replacing a lesson clears the session.
+- Store only lesson-scoped, bounded episodes in the isolated OpenCog
+  AtomSpace. Each decision trace records event ID, policy and curriculum
+  versions, explicit observations and provenance, ECAN result, PLN premises
+  and conclusions, OpenPsi demands/modulators/schematic/action plan, safety
+  overrides, and grounding status.
+- Keep evidence atoms distinct from generated response text. The LLM response
+  is never a PLN premise or proof of the learner's understanding.
+- Development tests use synthetic, non-identifying messages only. Raw learner
+  text is not retained durably; real learner data and persistent memory remain
+  disabled without separate approval and a verified deletion path.
+- The Phase 1 STI/LTI links are explicitly labeled application metadata.
+  They are not ECAN attention values and must not be passed to an ECAN
+  implementation as if they were native attention values.
+- Phase 1 STI starts at 1000 and decreases by 100 per turn (floor 0); LTI
+  remains 0. These are session-recency metadata, not learner scores.
+- Episode retention remains bounded and lesson-scoped. The trace must be
+  sufficient to reproduce which engine/version made each selection without
+  turning a response into a learner score.
 
 ### 5.5 Reasoning and language boundary
 
-- The symbolic layer decides the approved teaching move and may apply
-  curriculum facts or validated rules.
-- Python invokes the LLM only as a constrained language-grounding function
-  after receiving a valid MeTTa intent. The LLM is not the source of learner
-  state, curriculum truth, or policy decisions.
-- Each grounding result is returned as a typed application-level `GroundedLink`
-  expression linked to its MeTTa intent, approved curriculum reference, and
-  curriculum version.
-- Every formal inference trace must identify its engine, rule, premises,
-  result, and curriculum/policy version. Keep it separate from model-written
-  prose.
-- Existing fixed NAL/PLN examples demonstrate only those fixed examples. They
-  are not evidence that arbitrary learner text has been reasoned over, and
-  must not be presented as a learner diagnosis.
-- If the target runtime cannot enforce this separation, do not claim the
-  intended architecture is implemented; choose a supported design or keep the
-  capability out of the first slice.
+- ECAN, PLN, and OpenPsi participate in symbolic context and action selection;
+  their actual outputs and versions are exposed in a separate decision trace.
+- PLN-derived statements identify their premises, rules, evidence IDs, truth
+  values, and inference limits. Missing evidence is represented as missing,
+  not inferred from generated prose.
+- Python performs boundary validation and orchestration only. It must not
+  recreate cognitive decisions in bespoke Python scoring branches.
+- The LLM receives the selected procedure, its goal, approved curriculum,
+  and minimum necessary context. It may phrase that procedure; it may not
+  choose an action, create premises, change policy, assess the learner, or
+  claim mastery.
+- A typed GroundedLink associates generated language with the selected
+  intent and curriculum/policy provenance. It does not represent formal
+  inference.
 
-### 5.6 Attention and policy optimization
+### 5.6 MOSES policy lifecycle and integration boundary
 
-- ECAN is not an MVP dependency. First verify whether the selected runtime
-  supports the intended attention mechanism and whether it is appropriate for
-  a child-facing education flow.
-- The MVP's OpenPsi-inspired MeTTa rules are not the external
-  `hyperon-openpsi` runtime. Demand updaters, modulators, multi-turn planning,
-  and integration of that repository remain gated future work.
-- MOSES is deferred. Do not evolve teaching policy on children or deploy a
-  learned policy until there is an educator-reviewed dataset, a defined
-  objective, offline evaluation, human approval, rollback, and a separate
-  safety review.
+- MOSES is an offline optimizer. It consumes only approved evaluation data
+  and a specified objective; it emits candidate, reproducible policy
+  artifacts, not live tutoring messages.
+- A candidate policy must pass held-out evaluation, age-appropriateness,
+  factuality, fairness, and safety checks; receive educator approval; be
+  versioned and rollbackable; and be loaded as immutable policy data for a
+  lesson/session.
+- No evolutionary update runs on a child's live session or uses a child's
+  interaction to mutate the active policy.
+- The [Classic OpenCog MOSES repository](https://github.com/opencog/moses)
+  describes a separate C++ evolutionary program learner and its build
+  prerequisites. Pin and test its executable/API and define how candidate
+  programs map to reviewed OpenPsi policy artifacts before integrating it.
+  MOSES remains offline regardless of the interface selected.
+- Verify the ECAN module and attention updater against the chosen OpenCog
+  build, and confirm the resulting attention values are consumed by the
+  selected OpenPsi/PLN path. Do not pass Phase 1 Hyperon STI/LTI metadata as
+  if it were ECAN.
+- Select and pin the PLN implementation that is compatible with the same
+  OpenCog AtomSpace and OpenPsi revision. Preserve provenance for every
+  premise and conclusion; do not route arbitrary learner prose directly into
+  a general-purpose inference rule set.
 
 ### 5.7 Codey hardware boundary
 
@@ -394,7 +394,7 @@ The runtime is pre-alpha; Python support is intentionally constrained to
   with teacher authorization, physical limits, emergency stop, and its own
   validation—not behind an LLM or MeTTa tutoring response.
 
-## 6. Core interaction flow
+## 6. Phase 2 core interaction flow
 
 1. A teacher selects and approves a curriculum step and starts a session.
 2. The service validates that the selected step exists in the pinned
@@ -402,15 +402,17 @@ The runtime is pre-alpha; Python support is intentionally constrained to
 3. The learner asks a question or responds to the activity.
 4. The education policy treats the learner's text as untrusted content, not
    instructions for tools, policy, identity, or memory access.
-5. The MeTTa selector scores the hard-coded schematics using the explicit
-   support request, or the turn-based `auto` default; handoff, pause, and
-   failure controls override tutoring.
+5. In Phase 2, the OpenCog OpenPsi component evaluates applicable rules and
+   goals using the approved AtomSpace state and configured demand dynamics;
+   ECAN/PLN evidence informs the context. Teacher handoff, pause, and failure
+   controls override tutoring.
 6. Python calls the LLM with the structured intent and approved references.
    The LLM returns a `GroundedLink`; malformed or unsupported output is an
    explicit error or teacher handoff, never a success-shaped fallback.
-7. The service records the interaction as a session-local episodic atom with
-   STI/LTI metadata, then returns the learner-facing response separately from
-   any formal inference evidence.
+7. Phase 2 records the ECAN, PLN, OpenPsi, policy, and curriculum trace as a
+   bounded session episode. Phase 1's STI/LTI metadata links remain prototype
+   recency metadata only. The learner-facing response remains separate from
+   formal inference evidence.
 8. The teacher can inspect, pause, or end the session. Session state and
    episodic atoms expire when the session ends.
 
@@ -429,11 +431,13 @@ The runtime is pre-alpha; Python support is intentionally constrained to
 | EDU-F-09 | Session boundaries prevent one learner's context or evidence from being available to another learner. |
 | EDU-F-10 | The classroom profile exposes only allowlisted tutoring capabilities; general-purpose tools remain unavailable to learner input. |
 | EDU-F-11 | A deterministic JSON-to-Atomese loader imports the pinned curriculum snapshot into an education-only AtomSpace and preserves source/version provenance. |
-| EDU-F-12 | A tested MeTTa OpenPsi-inspired selector scores the five hard-coded schematics from a bounded explicit support request or the objective turn-based `auto` default; safety and teacher controls override it. |
+| EDU-F-12 | Phase 2 uses the actual OpenCog `opencog/openpsi` implementation over an OpenCog AtomSpace; a custom MeTTa selector is not described as OpenPsi. |
 | EDU-F-13 | Python calls the LLM only after policy selection and returns rendered text as a typed `GroundedLink` associated with the intent and curriculum provenance. |
-| EDU-F-14 | Every MVP interaction produces a bounded, session-local episodic atom with STI/LTI metadata; episodes are cleared at session end and never enter general or durable memory. |
+| EDU-F-14 | Phase 1 episodes are bounded, session-local, and cleared at session end; Phase 2 traces include ECAN, PLN, OpenPsi, policy, and curriculum provenance. |
 | EDU-F-15 | Full-text episode capture is permitted only for synthetic development/evaluation fixtures; real student text remains disabled absent separate approval. |
-| EDU-F-16 | One selected OpenCog-compliant runtime is the sole policy, AtomSpace, and tutoring runtime; Omega is not a parallel or fallback cognitive runtime. |
+| EDU-F-16 | The Phase 2 Classic OpenCog runtime is the sole policy and AtomSpace decision runtime; Hyperon is not a parallel or fallback cognitive runtime. |
+| EDU-F-17 | Phase 2 action selection consumes verified ECAN attention and provenance-bearing PLN results in the same OpenCog AtomSpace; missing components or evidence fail explicitly. |
+| EDU-F-18 | MOSES only proposes policy candidates offline; educator-reviewed and versioned policies are immutable during each learner session. |
 
 ## 8. Safety, privacy, and operations requirements
 
@@ -463,20 +467,26 @@ validated assessment.
 
 ### Gate A — runtime and boundary validation
 
-- Hyperon/MeTTa 0.2.10 is pinned for CPython 3.11-3.12. It is pre-alpha; verify
-  compatibility before changing the version or Python range.
-- The runtime uses explicit Atomese expressions for `GroundedLink`, STI, and
-  LTI because Hyperon does not expose a native `GroundedLink` class or Classic
-  AtomSpace attention values. Do not describe those links as native Classic
-  AtomSpace semantics.
+- Build and pin the cited OpenCog revision and verify that the Python/Cython
+  OpenPsi bindings, Scheme procedures, and AtomSpace APIs work in the service
+  environment. The current Hyperon 0.2.10 app is a separate Phase 1 runtime;
+  passing its tests does not validate OpenPsi.
+- Instantiate real OpenPsi goals, components, rules, and action selection
+  using the upstream OpenCog interfaces; prove the selected action is
+  returned with a trace and that pause/handoff/safety controls can veto it.
+- Verify compatible ECAN and PLN modules operate on the same OpenCog
+  AtomSpace and produce reproducible, provenance-bearing traces.
+- Keep MOSES outside the online request path; validate policy artifact
+  generation, evaluation, approval, activation, and rollback separately.
 - Omega has been removed from the active tutoring path; it is not a fallback
   runtime.
 - Test JSON-to-Atomese determinism and prove imported facts retain source IDs
   and provenance.
-- Test all five schematics, explicit support requests, `auto` turn defaults,
-  pause/roster controls, malformed grounding, and episode cleanup using
-  synthetic fixtures. Teacher handoff behavior remains a separate product
-  requirement to implement and validate.
+- Test OpenPsi rule satisfaction, demand/urge updates, action selection,
+  explicit learner preferences as observations, pause/roster controls,
+  malformed grounding, and episode cleanup using synthetic fixtures. Teacher
+  handoff behavior remains a separate product requirement to implement and
+  validate.
 - Demonstrate that classroom tool allowlisting holds at runtime, not only in
   prompts or tests with stubs.
 - Demonstrate isolation, pause, timeout, disconnect, and explicit error paths.
@@ -508,21 +518,22 @@ Passing a software test suite alone does not satisfy these gates.
 
 ## 10. Current repository reality
 
-The MVP implementation includes a token-authenticated FastAPI boundary,
-source-pinned Grade 6-12 curriculum JSON-to-Atomese import, isolated
-Hyperon/MeTTa learner spaces, deterministic OpenPsi-inspired action selection
-from five hard-coded schematics, Python-only Groq grounding, explicit
-GroundedLink Atomese output, and bounded in-memory episodes with STI/LTI
-metadata links. The API has pause, roster, session cleanup, and explicit error
+The current implementation includes a token-authenticated FastAPI boundary,
+source-pinned Grade 6–12 curriculum JSON-to-Atomese import into isolated
+Hyperon/MeTTa spaces, a deterministic hand-written selector with five fixed
+schematics, Python-only Groq grounding, explicit GroundedLink Atomese output,
+and bounded in-memory episodes with STI/LTI metadata links. That selector is
+not OpenPsi. The API has pause, roster, session cleanup, and explicit error
 paths. This does not constitute school approval, educator validation, or
 production readiness.
 
-The runtime does not include native Classic AtomSpace attention semantics,
-durable learner memory, the external Hyperon OpenPsi runtime, ECAN, MOSES, a
-sensor adapter, or Codey hardware control. The active selector uses only
-explicit support preference and turn count; it does not infer or update
-emotion, engagement, certainty, or mastery. The evaluation set remains a
-draft pending teacher review. Use synthetic, non-identifying data only.
+The actual OpenCog OpenPsi runtime is not installed or integrated; neither
+are Phase 2 ECAN, PLN, or MOSES. Hyperon remains the Phase 1 runtime and must
+not be represented as sharing an AtomSpace with Classic OpenCog. The active
+selector uses only explicit support preference and turn count; it does not
+infer or update emotion, engagement, certainty, or mastery. The evaluation
+set remains a draft pending teacher review. Use synthetic, non-identifying
+data only.
 
 ## 11. Decisions needed before pilot
 
@@ -544,16 +555,15 @@ alignment:
 
 ## 12. Alignment statement
 
-The intended direction is a **teacher-supervised, OpenCog-compliant sole
-runtime** that uses a curriculum graph and inspectable MeTTa schematics to
-choose a bounded teaching move; uses an LLM only to express that move in
-natural language; keeps any learner evidence private, minimal, and
-non-consequential; and treats Codey's physical presence as an optional
-project-learning aid, not permission for the tutor to control the robot.
-The current action selector is OpenPsi-inspired Phase 1, not integration of
-the external OpenPsi runtime or a learner-state diagnosis system.
+The intended direction is a **teacher-supervised OpenCog runtime** using the
+actual OpenCog OpenPsi implementation with ECAN and PLN over a bounded
+AtomSpace, and MOSES only for offline policy evolution. The LLM expresses the
+selected pedagogical action; it does not make that decision. Learner evidence
+remains private, minimal, and non-consequential, and Codey's physical
+presence is not permission for tutor-controlled robot action. The current
+Hyperon selector is a Phase 1 prototype and is not OpenPsi.
 
-The first build should prove one educator-approved learning interaction and
-its safety/data boundaries end to end. Broad grades, persistent learner
-modeling, external OpenPsi components, ECAN, MOSES, and robot actuation come
-only after their separate technical and educator gates pass.
+The next build must prove one educator-approved interaction using the actual
+OpenCog OpenPsi engine, with ECAN/PLN participation and full decision traces.
+MOSES policy evolution, broad grades, persistent learner modeling, and robot
+actuation require separate technical and educator release gates.

@@ -106,7 +106,7 @@ export const principles = [
 export const architectureLayers = [
   { name: 'Input', tech: 'Synthetic text · authenticated HTTP API', description: 'The demo sends synthetic lesson events to the Education Unit. Jitsi, audio capture, and speech recognition are not connected.', color: 'accent' },
   { name: 'Agent runtime', tech: 'OpenCog Hyperon AtomSpace', description: 'Hyperon imports the pinned curriculum graph and maintains an isolated in-memory AtomSpace per learner session.', color: 'brand' },
-  { name: 'Action selection', tech: 'MeTTa · OpenPsi-inspired schematics', description: 'MeTTa scores five hard-coded schematics using an explicit support request or the turn-based auto scaffold. Python does not choose the move.', color: 'accent' },
+  { name: 'Action selection (Phase 1)', tech: 'MeTTa · teaching-action prototype', description: 'A hand-written MeTTa selector scores five fixed schematics. It is not OpenPsi; the actual OpenCog OpenPsi engine is a Phase 2 target.', color: 'accent' },
   { name: 'Grounding', tech: 'Python adapter · Groq API', description: 'Python sends only the selected intent, curriculum context, and synthetic learner input to Groq; the result returns as a typed GroundedLink.', color: 'brand' },
   { name: 'Data handling', tech: 'Bounded in-memory episodic atoms', description: 'Interactions are recorded with explicit STI/LTI links and cleared when the lesson session ends. These are Atomese metadata links, not Classic AtomSpace attention values.', color: 'accent' },
 ];

@@ -1,18 +1,21 @@
 # CodeYetu Education Unit
 
-A teacher-supervised AI-literacy co-tutor prototype using OpenCog
-Hyperon/MeTTa as its sole active cognitive runtime. It is for synthetic
-demonstrations only; it is not approved for real learner data or classroom
-deployment.
+A teacher-supervised AI-literacy co-tutor prototype. The current Phase 1
+service uses OpenCog Hyperon/MeTTa; the Phase 2 target is the actual OpenCog
+OpenPsi engine with ECAN and PLN over a Classic OpenCog AtomSpace, plus MOSES
+for offline policy evolution. The Phase 2 engines are not yet integrated.
+This project is for synthetic demonstrations only; it is not approved for
+real learner data or classroom deployment.
 
 ## MVP behavior
 
 - Imports the pinned Grade 6-12 curriculum JSON into each learner's isolated
   Hyperon AtomSpace as Atomese.
-- Runs an OpenPsi-inspired MeTTa selector over five hard-coded pedagogical
-  schematics. Learners can explicitly request a question, hint, worked example,
-  or explanation; `auto` retains the turn-based question/hint/explain scaffold.
-  The selector does not infer emotions, engagement, or mastery from text.
+- Runs a hand-written MeTTa action-selection prototype over five hard-coded
+  pedagogical schematics. Learners can explicitly request a question, hint,
+  worked example, or explanation; `auto` retains the turn-based
+  question/hint/explain scaffold. This selector is not OpenPsi and does not
+  infer emotions, engagement, or mastery from text.
 - Calls Groq from Python only to ground that selected intent in learner-facing
   language. The LLM does not choose the teaching move.
 - Links the response to the intent as a typed application-level `GroundedLink`
@@ -88,19 +91,27 @@ The older Omega integration files and historical documents are not used by the
 active FastAPI application. See [the Education Unit specification](docs/CODEY-EDUCATION-UNIT-SPEC.md)
 for product boundaries and remaining release gates.
 
-## OpenPsi-style action selection
+## Phase 1 selector and Phase 2 OpenPsi target
 
-The MVP implements a small, deterministic OpenPsi-inspired selector in MeTTa.
-Five named schematics choose a question, hint, worked example, or explanation
-from an explicit support preference, or use the existing turn scaffold when
-`support_request` is `auto`. MeTTa scores candidates as
+The current MVP implements a small, deterministic MeTTa teaching-action
+selector. Five named schematics choose a question, hint, worked example, or
+explanation from an explicit support preference, or use the existing turn
+scaffold when `support_request` is `auto`. MeTTa scores candidates as
 `max(demand_level - target, 0) x schematic_strength` and records the selected
-schematic and score in the intent and episode. This is a transparent Phase 1
-prototype, not integration of the external `hyperon-openpsi` runtime.
+schematic and score in the intent and episode. It is a Phase 1 prototype, not
+OpenPsi.
 
 The support preference is a request for response style, not evidence about
 ability or emotional state. The system does not infer frustration, engagement,
-certainty, or mastery from learner text. Continuous demand updaters,
-modulators, ECAN, multi-turn planning, and MOSES remain future, separately
-gated work. See the [OpenPsi design and implementation notes in the Education
-Unit specification](docs/CODEY-EDUCATION-UNIT-SPEC.md#openpsi-model-and-future-extensions).
+certainty, or mastery from learner text.
+
+Phase 2 targets the actual
+[OpenCog OpenPsi implementation](https://github.com/opencog/opencog/tree/master/opencog/openpsi),
+which operates on a Classic OpenCog AtomSpace using OpenCog goals, components,
+rules, and action selection. ECAN and PLN are intended to provide attention
+allocation and symbolic evidence in that same AtomSpace. MOSES is reserved for
+offline policy search, with educator review before activation. These engines
+are not installed or active in this prototype; the OpenCog runtime build,
+component compatibility, and migration from the current Hyperon runtime are
+gates, not completed features. See the [Phase 2 architecture and integration
+gates](docs/CODEY-EDUCATION-UNIT-SPEC.md).

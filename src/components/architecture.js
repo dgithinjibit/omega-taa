@@ -37,7 +37,7 @@ export function renderArchitecture() {
           <h3 class="text-xs font-mono uppercase tracking-widest text-ink-500 mb-5">Deployment status</h3>
           <div class="grid md:grid-cols-3 gap-4">
             ${[
-              { mode: 'Current', title: 'Hyperon/MeTTa co-tutor prototype', desc: 'Vite frontend + bearer-token-protected FastAPI + deterministic OpenPsi-inspired MeTTa schematics and Groq grounding. Synthetic text only; no durable learner records.', tag: 'Prototype' },
+              { mode: 'Current', title: 'Hyperon/MeTTa co-tutor prototype', desc: 'Vite frontend + bearer-token-protected FastAPI + deterministic MeTTa teaching-action prototype (not OpenPsi) and Groq grounding. Synthetic text only; no durable learner records.', tag: 'Prototype' },
               { mode: 'Next', title: 'Controlled teacher test', desc: 'Requires access control, durable audit, retention controls, evaluation, and privacy approval.', tag: 'Not ready' },
               { mode: 'Later', title: 'Marketplace service', desc: 'Requires current platform onboarding, compatible service protocol, provider review, and operations.', tag: 'Not ready' },
             ].map(d => `

@@ -3,7 +3,7 @@ import { layerColors, layerIcons } from '../data.js';
 import aiCurriculum from '../../data/ai-curriculum.json';
 
 const DEMO_STUDENT_ID = 'demo_learner';
-const PIPELINE = ['Hyperon AtomSpace', 'MeTTa OpenPsi-style selection', 'Groq grounding'];
+const PIPELINE = ['Hyperon AtomSpace', 'MeTTa selector prototype', 'Groq grounding'];
 const DEFAULT_GRADE = '6';
 const KSA_LABELS = ['Knowledge', 'Skill', 'Attitude'];
 const gradeOptions = Object.keys(aiCurriculum.grades);
@@ -27,9 +27,10 @@ export function renderInferenceDemo() {
           <div class="text-xs font-mono uppercase tracking-widest text-brand-400/80 mb-3">OpenCog Hyperon / MeTTa Education Unit</div>
           <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink-100">Talk to the AI-literacy co-tutor</h2>
           <p class="mt-4 text-ink-400 leading-relaxed">
-            OpenPsi-style MeTTa selection chooses a teaching move from the
-            learner's explicit support request, or the session turn when no
-            preference is selected. Python calls Groq only to ground that
+            The Phase 1 MeTTa selector prototype chooses a teaching move from
+            the learner's explicit support request, or the session turn when no
+            preference is selected. This is not OpenPsi: Phase 2 targets the
+            actual OpenCog OpenPsi engine. Python calls Groq only to ground the
             preselected intent; the trace shows the schematic, score, and
             episodic Atomese.
             <span id="backend-status" class="inline-flex items-center gap-1.5 ml-1 text-brand-400/70" role="status" aria-live="polite"></span>
@@ -114,15 +115,6 @@ export function renderInferenceDemo() {
                 End session & clear
               </button>
               <span id="request-status" class="text-xs text-ink-500" role="status" aria-live="polite"></span>
-            </div>
-            <div id="trace-empty" class="flex flex-col items-center justify-center min-h-56 text-center">
-              <div class="w-14 h-14 rounded-full bg-ink-800/50 border border-ink-700 flex items-center justify-center mb-4">
-                ${icon('play', 24, 'text-ink-500')}
-              </div>
-              <p class="text-sm text-ink-500 max-w-md">
-                Send synthetic turns and inspect the MeTTa intent, GroundedLink,
-                and session-local episodic record.
-              </p>
             </div>
             <div id="trace-steps" class="hidden flex-col gap-1 mt-8"></div>
           </div>
@@ -421,9 +413,7 @@ function renderAnalysis(result) {
   ];
 
   const container = document.getElementById('trace-steps');
-  const empty = document.getElementById('trace-empty');
-  if (container && empty) {
-    empty.classList.add('hidden');
+  if (container) {
     container.classList.remove('hidden');
     container.classList.add('flex');
     container.innerHTML = steps.map((step, index) => traceCard(step, index === steps.length - 1)).join('');
@@ -513,13 +503,11 @@ async function runTrace() {
 
 function resetResult() {
   const container = document.getElementById('trace-steps');
-  const empty = document.getElementById('trace-empty');
   if (container) {
     container.innerHTML = '';
     container.classList.add('hidden');
     container.classList.remove('flex');
   }
-  if (empty) empty.classList.remove('hidden');
   renderPipeline(0);
   const content = document.getElementById('approval-content');
   if (content) {

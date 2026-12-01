@@ -9,7 +9,7 @@ structured teaching intent; Python contains no tutoring-policy branches.
 ```text
 Pinned curriculum JSON
     → deterministic JSON-to-Atomese import into isolated Hyperon AtomSpace
-    → MeTTa OpenPsi-inspired scorer: five schematics, explicit support request
+    → Phase 1 MeTTa teaching-action prototype (not OpenPsi)
     → Python grounding adapter → Groq
     → GroundedLink Atomese expression + learner-facing response
     → bounded session-local InteractionEpisode with STI/LTI links
@@ -109,9 +109,14 @@ and 502 for policy or grounding failures.
   not durable audit or an approved retention design.
 - STI/LTI values are implementation metadata, not learner scores or attention
   values supplied by Classic AtomSpace.
-- This is an OpenPsi-inspired Phase 1, not integration of the external
-  `hyperon-openpsi` runtime. There are no continuous demand updaters,
-  modulators, ECAN, MOSES, audio/video, sensor, robot control, learner
-  diagnosis, role-aware identity, or school/privacy approval.
+- This is a hand-written Phase 1 selector, not OpenPsi.
+- The actual OpenCog OpenPsi engine, ECAN, PLN, and MOSES are not integrated.
+  Phase 2 targets OpenPsi from
+  `https://github.com/opencog/opencog/tree/master/opencog/openpsi` over a
+  Classic OpenCog AtomSpace; it is a separate runtime from this Hyperon
+  prototype and requires an explicit build and migration.
+- There are no continuous demand updaters, modulators, ECAN, MOSES,
+  audio/video, sensor, robot control, learner diagnosis, role-aware identity,
+  or school/privacy approval.
 - A fake grounder in tests verifies request flow, not model quality or a live
   Groq integration.
