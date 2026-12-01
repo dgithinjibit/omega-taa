@@ -11,10 +11,11 @@ export function renderCTA() {
         </div>
         <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink-100 leading-tight">Test the MeTTa co-tutor loop.</h2>
         <p class="mt-6 text-lg text-ink-400 max-w-2xl mx-auto leading-relaxed">
-          Hyperon imports the pinned curriculum graph and runs a fixed MeTTa
-          question → hint → explanation policy. Python calls Groq only to
-          ground the selected intent; session episodes are cleared when the
-          lesson ends. Use synthetic text only.
+          Hyperon imports the pinned curriculum graph and MeTTa scores
+          OpenPsi-inspired schematics from explicit support requests or the
+          automatic turn scaffold. Python calls Groq only to ground the
+          selected intent; session episodes are cleared when the lesson ends.
+          Use synthetic text only.
         </p>
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a href="#demo" class="group inline-flex items-center gap-2 bg-brand-400 hover:bg-brand-300 text-ink-950 font-semibold px-7 py-3.5 rounded-xl transition-all hover:scale-[1.02]">
@@ -65,7 +66,7 @@ export function renderFooter() {
         </div>
         <div class="mt-8 pt-8 border-t border-ink-800/40 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p class="text-xs text-ink-600">OMEGA TAA · Synthetic classroom co-tutor prototype.</p>
-          <p class="text-xs text-ink-600 font-mono">Hyperon AtomSpace · MeTTa policy · Groq grounding</p>
+          <p class="text-xs text-ink-600 font-mono">Hyperon AtomSpace · MeTTa OpenPsi-style selection · Groq grounding</p>
         </div>
       </div>
     </footer>

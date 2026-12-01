@@ -9,16 +9,19 @@ structured teaching intent; Python contains no tutoring-policy branches.
 ```text
 Pinned curriculum JSON
     → deterministic JSON-to-Atomese import into isolated Hyperon AtomSpace
-    → MeTTa policy: question / hint / explain
+    → MeTTa OpenPsi-inspired scorer: five schematics, explicit support request
     → Python grounding adapter → Groq
     → GroundedLink Atomese expression + learner-facing response
     → bounded session-local InteractionEpisode with STI/LTI links
 ```
 
-The policy uses the active learner's session turn: question on turn 1, hint on
-turn 2, and explain on turn 3 and later. Each learner has an isolated Hyperon
-space. At most 100 episodes per learner are kept; ending or replacing a lesson
-clears the session and process feed.
+Learners may explicitly request a question, hint, worked example, or
+explanation. The `auto` option follows the active session turn: question on
+turn 1, hint on turn 2, and explain on turn 3 and later. MeTTa scores the
+schematics; Python validates and grounds the selected intent but does not
+choose the action. No emotion, engagement, certainty, or mastery is inferred.
+Each learner has an isolated Hyperon space. At most 100 episodes per learner
+are kept; ending or replacing a lesson clears the session and process feed.
 
 Hyperon 0.2.10 is pinned for CPython 3.11-3.12. It does not expose a native
 `GroundedLink` Python class or Classic AtomSpace attention values. The code
@@ -81,11 +84,14 @@ Content-Type: application/json
   "student_id": "synthetic_learner",
   "timestamp": "2026-11-12T10:00:00Z",
   "text": "What is the difference between a rule and a prediction?",
-  "source": "chat"
+  "source": "chat",
+  "support_request": "worked_example"
 }
 ```
 
-The result includes the selected intent, grounded response, Atomese
+`support_request` is optional and defaults to `auto`; accepted values are
+`auto`, `question`, `hint`, `worked_example`, and `explain`. The result includes
+the selected schematic, demand score, intent, grounded response, Atomese
 GroundedLink, and the full logged episode with explicit STI/LTI links.
 `GET /api/feed` returns the bounded episode collection with input/response
 text. `POST /api/end-session` clears the lesson; `POST /api/pause` gates
@@ -103,7 +109,9 @@ and 502 for policy or grounding failures.
   not durable audit or an approved retention design.
 - STI/LTI values are implementation metadata, not learner scores or attention
   values supplied by Classic AtomSpace.
-- No OpenPsi, ECAN, MOSES, audio/video, sensor, robot control, learner diagnosis,
-  role-aware identity, or school/privacy approval is provided.
+- This is an OpenPsi-inspired Phase 1, not integration of the external
+  `hyperon-openpsi` runtime. There are no continuous demand updaters,
+  modulators, ECAN, MOSES, audio/video, sensor, robot control, learner
+  diagnosis, role-aware identity, or school/privacy approval.
 - A fake grounder in tests verifies request flow, not model quality or a live
   Groq integration.

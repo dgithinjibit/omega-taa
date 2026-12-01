@@ -49,17 +49,18 @@ Open the Vite URL printed in the terminal. The Vite proxy adds
 `EDUCATION_API_TOKEN` to API requests server-side; the browser does not receive
 the token. No Omega runtime, Docker container, or WebSocket is involved.
 
-## Try the three-turn policy
+## Try OpenPsi-style action selection
 
 1. Select an approved curriculum grade and step.
-2. Submit a synthetic question. MeTTa selects `question` on turn 1.
-3. Submit another synthetic message in the same selected lesson. MeTTa selects
-   `hint` on turn 2.
-4. Submit a third message. MeTTa selects `explain` on turn 3 and subsequent
-   turns.
-5. Inspect the trace for the structured intent, explicit GroundedLink Atomese
-   expression, and episode STI/LTI metadata.
-6. Use **Clear result** to end the lesson and clear its in-memory episodes.
+2. Enter synthetic text and choose a support request, or leave the selector on
+   `auto`. The selected preference is sent explicitly; the system does not
+   infer it from the text.
+3. Submit the event. Explicit requests select a matching schematic; `auto`
+   selects question on turn 1, hint on turn 2, and explanation on turn 3 and
+   later.
+4. Inspect the trace for the selected schematic, demand score, structured
+   intent, GroundedLink Atomese expression, and episode STI/LTI metadata.
+5. Use **End session & clear** to end the lesson and clear its in-memory episodes.
 
 Changing the curriculum step also ends the active session. Episode records are
 bounded to 100 per learner and are not written to durable storage.

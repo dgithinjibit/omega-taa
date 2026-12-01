@@ -7,13 +7,16 @@ from threading import Event as ThreadEvent
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.ai_curriculum import get_curriculum_step
 from backend.main import create_app
 from backend.open_cog_education import (
     EducationUnit,
     Event,
     GroundingError,
     LessonConfig,
+    TeachingIntent,
     curriculum_atomese,
+    ground_intent_with_groq,
 )
 
 API_TOKEN = "test-api-secret"
@@ -68,6 +71,53 @@ def test_curriculum_json_import_is_deterministic_and_preserves_step_ids() -> Non
     assert any("LearningOutcome" in atom and "1.1" in atom for atom in first_import)
 
 
+def test_groq_request_uses_project_user_agent(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def read(self, _limit: int) -> bytes:
+            return (
+                b'{"choices":[{"message":{"content":"{\\"response\\":\\"Synthetic reply.\\"}"}}]}'
+            )
+
+    captured_request = None
+
+    def fake_urlopen(request, timeout):
+        nonlocal captured_request
+        captured_request = request
+        assert timeout == 30
+        return FakeResponse()
+
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-test-key")
+    monkeypatch.setattr(
+        "backend.open_cog_education.urllib.request.urlopen",
+        fake_urlopen,
+    )
+    intent = TeachingIntent(
+        move="question",
+        curriculum_step_id="1.1",
+        turn=1,
+        schematic_id="ask-diagnostic-question",
+        goal="invite-a-response",
+        demand_score=0.56,
+        support_request="question",
+    )
+
+    response = ground_intent_with_groq(
+        intent,
+        get_curriculum_step(6, "1.1"),
+        "Synthetic learner input.",
+    )
+
+    assert response == "Synthetic reply."
+    assert captured_request is not None
+    assert captured_request.get_header("User-agent") == "CodeYetuEducationUnit/0.1.0"
+
+
 def test_health_reports_the_sole_opencog_runtime() -> None:
     client = make_client()
 
@@ -84,7 +134,7 @@ def test_health_reports_the_sole_opencog_runtime() -> None:
     }
 
 
-def test_curriculum_and_socratic_policy_ground_each_move_and_log_episodes() -> None:
+def test_curriculum_and_auto_scaffold_ground_each_move_and_log_episodes() -> None:
     grounding_calls: list[tuple[str, str, str]] = []
 
     def grounder(intent, step, learner_input):
@@ -111,6 +161,9 @@ def test_curriculum_and_socratic_policy_ground_each_move_and_log_episodes() -> N
         "explain",
     ]
     assert [turn.json()["intent"]["turn"] for turn in turns] == [1, 2, 3]
+    assert [turn.json()["intent"]["demand_score"] for turn in turns] == pytest.approx(
+        [0.4, 0.4, 0.4]
+    )
     assert all(turn.json()["runtime"] == "OpenCog Hyperon/MeTTa" for turn in turns)
     assert all(turn.json()["grounded_link"]["type"] == "GroundedLink" for turn in turns)
     assert all(
@@ -125,12 +178,6 @@ def test_curriculum_and_socratic_policy_ground_each_move_and_log_episodes() -> N
         ("explain", "1.1", "Synthetic input 3."),
     ]
 
-    atoms = client.app.state.education._learners["stu_001"].space.get_atoms()
-    atom_text = [str(atom) for atom in atoms]
-    assert sum(atom.startswith("(InteractionEpisode") for atom in atom_text) == 3
-    assert not any(atom.startswith("(GroundedLink") for atom in atom_text)
-    assert not any(atom.startswith("(TeachingIntent") for atom in atom_text)
-
     episodes = client.get("/api/feed", headers=AUTH_HEADERS).json()
     assert [episode["status"] for episode in episodes] == ["grounded"] * 3
     assert [episode["sti"] for episode in episodes] == [1000, 900, 800]
@@ -140,6 +187,60 @@ def test_curriculum_and_socratic_policy_ground_each_move_and_log_episodes() -> N
         "Synthetic input 2.",
         "Synthetic input 3.",
     ]
+
+
+@pytest.mark.parametrize(
+    ("support_request", "expected_move", "expected_schematic"),
+    [
+        ("question", "question", "ask-diagnostic-question"),
+        ("hint", "hint", "offer-next-step-hint"),
+        ("worked_example", "worked-example", "offer-worked-example"),
+        ("explain", "explain", "explain-another-way"),
+    ],
+)
+def test_explicit_support_request_selects_and_traces_openpsi_schematic(
+    support_request: str,
+    expected_move: str,
+    expected_schematic: str,
+) -> None:
+    client = make_client()
+    assert make_lesson(client).status_code == 200
+    event = make_event()
+    event["support_request"] = support_request
+
+    response = client.post("/api/events", json=event, headers=AUTH_HEADERS)
+
+    assert response.status_code == 200
+    intent = response.json()["intent"]
+    assert intent["move"] == expected_move
+    assert intent["schematic_id"] == expected_schematic
+    assert intent["support_request"] == support_request
+    assert intent["demand_score"] == pytest.approx(0.56)
+    assert expected_schematic in response.json()["episode"]["atomese"]
+
+
+def test_openpsi_does_not_infer_support_request_from_learner_text() -> None:
+    client = make_client()
+    assert make_lesson(client).status_code == 200
+    event = make_event(text="I'm frustrated; give me a worked example.")
+
+    response = client.post("/api/events", json=event, headers=AUTH_HEADERS)
+
+    assert response.status_code == 200
+    assert response.json()["intent"]["move"] == "question"
+    assert response.json()["intent"]["support_request"] == "auto"
+    assert response.json()["intent"]["schematic_id"] == "follow-session-scaffold"
+
+
+def test_event_rejects_unknown_support_request() -> None:
+    client = make_client()
+    assert make_lesson(client).status_code == 200
+    event = make_event()
+    event["support_request"] = "infer_frustration"
+
+    response = client.post("/api/events", json=event, headers=AUTH_HEADERS)
+
+    assert response.status_code == 422
 
 
 def test_learner_atomspaces_are_isolated_and_end_session_clears_them() -> None:

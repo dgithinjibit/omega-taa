@@ -3,7 +3,7 @@ import { layerColors, layerIcons } from '../data.js';
 import aiCurriculum from '../../data/ai-curriculum.json';
 
 const DEMO_STUDENT_ID = 'demo_learner';
-const PIPELINE = ['Hyperon AtomSpace', 'MeTTa policy', 'Groq grounding'];
+const PIPELINE = ['Hyperon AtomSpace', 'MeTTa OpenPsi-style selection', 'Groq grounding'];
 const DEFAULT_GRADE = '6';
 const KSA_LABELS = ['Knowledge', 'Skill', 'Attitude'];
 const gradeOptions = Object.keys(aiCurriculum.grades);
@@ -27,10 +27,11 @@ export function renderInferenceDemo() {
           <div class="text-xs font-mono uppercase tracking-widest text-brand-400/80 mb-3">OpenCog Hyperon / MeTTa Education Unit</div>
           <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink-100">Talk to the AI-literacy co-tutor</h2>
           <p class="mt-4 text-ink-400 leading-relaxed">
-            Submit synthetic turns to the fixed MeTTa question → hint →
-            explanation policy. Python calls Groq only to ground that
-            preselected teaching intent; the trace shows the Atomese intent,
-            rendered GroundedLink, and episodic STI/LTI fields.
+            OpenPsi-style MeTTa selection chooses a teaching move from the
+            learner's explicit support request, or the session turn when no
+            preference is selected. Python calls Groq only to ground that
+            preselected intent; the trace shows the schematic, score, and
+            episodic Atomese.
             <span id="backend-status" class="inline-flex items-center gap-1.5 ml-1 text-brand-400/70" role="status" aria-live="polite"></span>
           </p>
         </div>
@@ -93,6 +94,16 @@ export function renderInferenceDemo() {
             <p id="evidence-help" class="mt-2 text-xs text-ink-500">
               Up to 4,000 characters. Do not enter real names, personal information, or live learner records.
             </p>
+            <label for="support-request" class="mt-4 block text-xs text-ink-400">
+              How would you like the tutor to help?
+              <select id="support-request" class="mt-2 w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-ink-100 focus:border-brand-400 focus:outline-none">
+                <option value="auto">Let the tutor choose from the session turn</option>
+                <option value="question">Ask me a question</option>
+                <option value="hint">Give me a hint</option>
+                <option value="worked_example">Show me a worked example</option>
+                <option value="explain">Explain it another way</option>
+              </select>
+            </label>
             <div class="mt-5 flex flex-wrap items-center gap-3">
               <button id="play-btn" class="inline-flex items-center gap-2 text-sm font-medium bg-brand-400 hover:bg-brand-300 disabled:opacity-50 disabled:cursor-wait text-ink-950 px-4 py-2.5 rounded-lg transition-colors">
                 ${icon('play', 16)}
@@ -118,7 +129,7 @@ export function renderInferenceDemo() {
           <div class="flex flex-col gap-4">
             <div class="bg-ink-900/40 border border-ink-800/60 rounded-2xl p-6">
               <h3 class="text-xs font-mono uppercase tracking-widest text-ink-500 mb-2">MVP route</h3>
-              <p class="text-xs text-ink-600 mb-4">Fixed runtime order; MeTTa selects and Groq grounds.</p>
+              <p class="text-xs text-ink-600 mb-4">Explicit support demand × schematic strength; MeTTa selects and Groq grounds.</p>
               <div id="pipeline-progress" class="flex flex-col gap-3">
                 ${PIPELINE.map((layer, index) => `
                   <div class="flex items-center gap-3" data-step="${index}">
@@ -381,9 +392,9 @@ function renderAnalysis(result) {
   const steps = [
     {
       layer: 'Reasoning',
-      label: `MeTTa selected ${intent.move}`,
-      content: `Turn: ${intent.turn}\nCurriculum step: ${intent.curriculum_step_id}`,
-      detail: 'The fixed MeTTa policy selects question on turn 1, hint on turn 2, and explain on turn 3 and later. The model does not choose the teaching move.',
+      label: `MeTTa selected ${intent.schematic_id}`,
+      content: `Move: ${intent.move}\nGoal: ${intent.goal}\nDemand score: ${intent.demand_score}\nSupport request: ${intent.support_request}\nTurn: ${intent.turn}\nCurriculum step: ${intent.curriculum_step_id}`,
+      detail: 'The MeTTa selector scores hard-coded pedagogical schematics from the explicit support choice and turn-based default. No emotions, engagement, or mastery are inferred. Groq does not choose the action.',
       confidence: null,
     },
     {
@@ -486,11 +497,12 @@ async function runTrace() {
         timestamp: new Date().toISOString(),
         text: statement,
         source: 'chat',
+        support_request: document.getElementById('support-request')?.value || 'auto',
       }),
     });
     renderAnalysis(result);
     setBackendStatus(true);
-    setRequestStatus(`MeTTa selected ${result.intent.move}; the grounded response and episode are recorded.`);
+    setRequestStatus(`MeTTa selected ${result.intent.schematic_id}; the grounded response and episode are recorded.`);
   } catch (error) {
     setBackendStatus(null);
     setRequestStatus(error.message, true);

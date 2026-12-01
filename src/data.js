@@ -100,20 +100,20 @@ export const principles = [
   { title: 'Data Minimization', description: 'Development uses synthetic text. Submitted text is sent to Groq and kept in bounded, in-memory session episodes; no real learner data is approved.', icon: 'lock' },
   { title: 'No Learner Profiles', description: 'Cross-lesson student memory is a future idea, not an MVP feature. This prototype holds only one in-memory lesson.', icon: 'luggage' },
   { title: 'Curriculum-Grounded', description: 'The co-tutor has bounded skills for checking and explaining the approved AI-literacy lesson content. Model responses still require review.', icon: 'bookOpen' },
-  { title: 'Graceful Failure', description: 'If Hyperon, MeTTa policy execution, or Groq grounding fails, the API reports the failure; there is no offline tutor fallback.', icon: 'wifiOff' },
+  { title: 'Graceful Failure', description: 'If Hyperon, MeTTa action selection, or Groq grounding fails, the API reports the failure; there is no offline tutor fallback.', icon: 'wifiOff' },
 ];
 
 export const architectureLayers = [
   { name: 'Input', tech: 'Synthetic text · authenticated HTTP API', description: 'The demo sends synthetic lesson events to the Education Unit. Jitsi, audio capture, and speech recognition are not connected.', color: 'accent' },
   { name: 'Agent runtime', tech: 'OpenCog Hyperon AtomSpace', description: 'Hyperon imports the pinned curriculum graph and maintains an isolated in-memory AtomSpace per learner session.', color: 'brand' },
-  { name: 'Co-tutor policy', tech: 'MeTTa · question → hint → explain', description: 'A deterministic MeTTa program selects the teaching intent using fixed turn thresholds. Python does not choose the move.', color: 'accent' },
+  { name: 'Action selection', tech: 'MeTTa · OpenPsi-inspired schematics', description: 'MeTTa scores five hard-coded schematics using an explicit support request or the turn-based auto scaffold. Python does not choose the move.', color: 'accent' },
   { name: 'Grounding', tech: 'Python adapter · Groq API', description: 'Python sends only the selected intent, curriculum context, and synthetic learner input to Groq; the result returns as a typed GroundedLink.', color: 'brand' },
   { name: 'Data handling', tech: 'Bounded in-memory episodic atoms', description: 'Interactions are recorded with explicit STI/LTI links and cleared when the lesson session ends. These are Atomese metadata links, not Classic AtomSpace attention values.', color: 'accent' },
 ];
 
 export const stats = [
   { value: 'Hyperon', label: 'Agent runtime' },
-  { value: 'MeTTa', label: 'Co-tutor skills' },
+  { value: 'MeTTa', label: 'Action selection' },
   { value: 'Groq', label: 'Model provider' },
   { value: '0', label: 'Python policy rules' },
 ];

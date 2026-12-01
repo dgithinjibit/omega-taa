@@ -101,11 +101,12 @@ https://www.magicschool.ai/magicstudent
 - The pinned curriculum JSON is the sole source for a versioned, read-only
   curriculum graph. A loader imports its concepts, outcomes, provenance, and
   source-supported relationships as Atomese into an education-only AtomSpace.
-- A fixed, testable MeTTa Socratic policy chooses exactly one of three moves:
-  `question`, `hint`, or `explain`. Proposed initial thresholds are turn 1 =
-  question, turn 2 = hint, and turn 3 onward = explain. A teacher request,
-  out-of-scope request, or runtime uncertainty is a separate handoff override,
-  not a fourth tutoring move. These defaults need educator review.
+- A deterministic, testable MeTTa OpenPsi-inspired selector scores five
+  hard-coded pedagogical schematics. A learner may explicitly request a
+  question, hint, worked example, or explanation; `auto` uses the session-turn
+  scaffold (question on turn 1, hint on turn 2, explain from turn 3). The
+  selector does not infer a learner state from text. Teacher pause, handoff,
+  out-of-scope request, or runtime uncertainty remains a boundary control.
 - MeTTa returns a structured intent and approved curriculum references. Python
   calls the configured LLM only to render that intent in learner-facing
   language. The LLM cannot choose the move, alter the curriculum, or assess
@@ -123,10 +124,11 @@ https://www.magicschool.ai/magicstudent
 - Teacher can pause or end the session; technical failure is visible and does
   not trigger a pretend/offline tutor.
 
-The threshold schedule is intentionally mechanical rather than a mastery
-estimate: the turn number selects scaffolding only. A correct answer, repeated
-attempt, STI/LTI value, or generated response must not be presented as proof of
-learning or used to label a learner.
+The `auto` threshold schedule is intentionally mechanical rather than a
+mastery estimate. An explicit support request is a preference, not evidence of
+ability, emotion, or learning. A correct answer, repeated attempt, STI/LTI
+value, or generated response must not be presented as proof of learning or
+used to label a learner.
 
 The Grade 6–12 curriculum snapshot already in this repository is a candidate
 source, not automatic approval for every school or Codey pilot. The specific
@@ -148,8 +150,12 @@ to be selected with an educator.
 ### Explicitly deferred
 
 - MOSES or any online/evolutionary optimization of tutoring policy.
-- ECAN-based attention allocation, inferred engagement, or motivational
-  prompts.
+- Integration with the external `hyperon-openpsi` implementation, continuous
+  demand updaters, modulators, and multi-turn action planning. The MVP's
+  OpenPsi-inspired scorer only uses an explicit support preference or the
+  existing objective turn counter.
+- ECAN-based attention allocation, inferred engagement, or affective
+  monitoring.
 - Arbitrary learner-text atomization used to diagnose misconceptions.
 - Persistent episodic transcript memory.
 - Cross-student learning, global memory writes, open internet access, and
@@ -168,7 +174,7 @@ Codey interaction surface
     → Education Unit boundary
         ├─ JSON curriculum → Atomese loader → education-only AtomSpace
         ├─ Session-local learner evidence and episodic atoms
-        ├─ Fixed MeTTa policy → structured teaching intent
+        ├─ MeTTa OpenPsi-inspired selector → scored schematic and intent
         └─ Explicit teacher handoff / pause
     → Hyperon/MeTTa runtime (sole policy and AtomSpace runtime)
     → Python grounding adapter → Groq
@@ -206,17 +212,34 @@ Codey interaction surface
   defined and evaluated. One response must never produce a consequential
   learner label.
 
-### 5.3 Socratic policy
+### 5.3 OpenPsi-style action selection and Socratic execution
 
-- Represent the MVP policy as a small, deterministic, inspectable MeTTa
-  program with exactly three tutoring moves: `question`, `hint`, and `explain`.
-- Initial fixed schedule: first learner turn selects `question`; second turn
-  selects `hint`; third and later turns select `explain`. Turn count is scoped
-  to the active lesson session and resets with it. These thresholds are
-  proposed defaults pending educator review, not inferred measures of learner
-  ability.
+- The MVP implements a small, deterministic, inspectable MeTTa selector with
+  five hard-coded schematics: `ask-diagnostic-question`,
+  `offer-next-step-hint`, `offer-worked-example`, `explain-another-way`, and
+  `follow-session-scaffold`. The first four select their matching action from
+  the learner's explicit `support_request`; `auto` selects the last schematic
+  and applies the session-turn scaffold.
+- Available moves are `question`, `hint`, `worked-example`, and `explain`.
+  With `auto`, turn 1 selects `question`, turn 2 selects `hint`, and turn 3+
+  selects `explain`. Turn count is isolated to the active lesson and advances
+  only after successful grounding.
+- Every candidate receives a demand score in MeTTa:
+  `max(demand_level - target, 0) x schematic_strength`. The explicit requested
+  support level is 1.0; the `auto` scaffold level is 0.8; target is 0.3 and
+  schematic strength is 0.8. Thus explicit requests score 0.56 and the
+  turn-based `auto` candidate scores 0.40. These are selection weights, not
+  calibrated probabilities, learner measures, or confidence in an outcome.
+- `support_request` is a bounded enum supplied separately from free text:
+  `auto`, `question`, `hint`, `worked_example`, or `explain`. It expresses a
+  requested response style only. No emotion, engagement, certainty, mastery,
+  or learning progress is inferred or updated.
+- The selected move, schematic ID, goal, demand score, support request, turn,
+  and curriculum step are returned in a schema-validated intent and included
+  in the session-local Atomese episode. Python validates the response and
+  grounds it; it does not select the action.
 - Teacher handoff, stop, pause, invalid curriculum selection, and runtime
-  failure are boundary controls, not additional policy branches. They must
+  failure are boundary controls, not additional tutoring moves. They must
   override generation and fail explicitly.
 - The policy returns a schema-validated intent plus approved curriculum IDs.
   Python passes only that intent, the approved references, and the minimum
@@ -225,6 +248,74 @@ Codey interaction surface
 - Return the model's rendered text in a typed `GroundedLink` that retains the
   intent and curriculum/version provenance; do not treat model prose as a
   symbolic inference or as evidence that the policy ran.
+
+#### OpenPsi model and future extensions
+
+OpenPsi is the motivation-driven **action-selection** concept: it chooses
+which eligible pedagogical procedure to run given context and demands. It
+answers “what should the tutor do next?”; the Socratic execution and
+constrained language-grounding step carry out the selected move. In this MVP,
+the hand-written MeTTa rules implement an OpenPsi-inspired Phase 1, not the
+external Hyperon OpenPsi runtime. ECAN is not required.
+
+| Layer | Intended role | MVP status |
+| --- | --- | --- |
+| ECAN or other validated relevance filter | Identify relevant session evidence, if available. | Not implemented; not a prerequisite for OpenPsi. |
+| MeTTa OpenPsi-inspired selector | Rank the five hard-coded schematics using explicit support preference and turn-based default. | Active, deterministic Phase 1; not a full OpenPsi runtime. |
+| Socratic execution and grounding | Express the selected question, hint, worked example, or explanation in learner-facing language. | Active; the language model only renders intent. |
+| PLN | Support validated symbolic inference where needed. | Not a general learner-state assessor. |
+| MOSES | Potentially optimize policy from approved offline evidence. | Deferred; no online policy evolution. |
+
+An OpenPsi Cognitive Schematic can be described as
+`(context & procedure) -> goal`. For example, “if the learner asks for another
+example, offer a worked example to support the current lesson objective.”
+The MeTTa rules implement this example as a named schematic with a configured
+strength and goal. The current policy does not create native OpenPsi
+`ImplicationLink`/`GoalLink` structures or use Hyperon's attention values.
+
+Other demand signals and target bands remain future design examples and would
+require educator, runtime, and evaluation review before implementation:
+
+| Candidate demand | Illustrative target | Safe interpretation |
+| --- | --- | --- |
+| `mastery-progress` | `[0.6, 1.0]` | A validated session objective signal, not a mastery score or learner label. |
+| `engagement` | `[0.4, 1.0]` | Observable interaction indicators only; do not infer attention or motivation. |
+| `frustration` | `[0.0, 0.3]` | Only an explicit, optional learner-reported signal; never infer emotion from text, voice, or behavior. |
+| `certainty` | `[0.5, 0.9]` | The system's calibrated confidence in a strategy or evidence, not confidence attributed to the learner. |
+| `session-time` | `[0.0, 0.8]` | An objective session-progress signal used to consider review or wrap-up. |
+
+These future demand names and ranges are not implemented or approved learner
+measures. Any demand updater must use only defined, proportionate,
+session-local evidence; avoid surveillance and persistent profiling; and treat
+missing evidence as unknown. Candidate future modulators include
+`session-phase` and an explicitly configured or learner-selected pace. Do not
+infer affective tone or claim that the tutor has feelings.
+
+The Phase 1 selection cycle scores the four action schematics using the
+explicit support request, or a deterministic turn-based demand in `auto`
+mode, then returns the selected intent to the existing execution and
+grounding boundary. It has no modulators, cross-cycle urgency accumulation,
+exploration, or learned policy. Thompson sampling is not implemented.
+
+Potential future demand updaters, modulators, and action planners are distinct
+from the current scorer. PLN may support validated symbolic inference, while
+OpenPsi provides explicit demand/urgency dynamics and a direct procedure
+selection path; neither substitutes for the other. Any future learner-state
+input must be explicit or validated, session-local, and non-consequential.
+
+The external `hyperon-openpsi` project is not a dependency; its action planner,
+demand updater, and modulator updater are not integrated. Their interfaces and
+compatibility with this pinned Hyperon runtime have not been verified. A
+feeling updater must not infer a learner's emotional state or imply that the
+tutor has feelings. A future planner must remain within the same teacher,
+curriculum, and session boundaries.
+
+The five Phase 1 schematics and score are not yet educator-validated.
+Subsequent stages could add reviewed modulators and multi-turn planning, then
+offline policy evolution only with approved data, evaluation, human approval,
+rollback, and a separate safety review. Any external integration must verify
+API compatibility, isolation and failure behavior, and must not give learner
+input access to general-purpose tools.
 
 #### Runtime decision and compatibility boundary
 
@@ -285,6 +376,9 @@ The runtime is pre-alpha; Python support is intentionally constrained to
 - ECAN is not an MVP dependency. First verify whether the selected runtime
   supports the intended attention mechanism and whether it is appropriate for
   a child-facing education flow.
+- The MVP's OpenPsi-inspired MeTTa rules are not the external
+  `hyperon-openpsi` runtime. Demand updaters, modulators, multi-turn planning,
+  and integration of that repository remain gated future work.
 - MOSES is deferred. Do not evolve teaching policy on children or deploy a
   learned policy until there is an educator-reviewed dataset, a defined
   objective, offline evaluation, human approval, rollback, and a separate
@@ -308,8 +402,9 @@ The runtime is pre-alpha; Python support is intentionally constrained to
 3. The learner asks a question or responds to the activity.
 4. The education policy treats the learner's text as untrusted content, not
    instructions for tools, policy, identity, or memory access.
-5. The MeTTa policy selects `question`, `hint`, or `explain` from the fixed
-   session-turn thresholds; handoff/stop/failure controls override it.
+5. The MeTTa selector scores the hard-coded schematics using the explicit
+   support request, or the turn-based `auto` default; handoff, pause, and
+   failure controls override tutoring.
 6. Python calls the LLM with the structured intent and approved references.
    The LLM returns a `GroundedLink`; malformed or unsupported output is an
    explicit error or teacher handoff, never a success-shaped fallback.
@@ -334,7 +429,7 @@ The runtime is pre-alpha; Python support is intentionally constrained to
 | EDU-F-09 | Session boundaries prevent one learner's context or evidence from being available to another learner. |
 | EDU-F-10 | The classroom profile exposes only allowlisted tutoring capabilities; general-purpose tools remain unavailable to learner input. |
 | EDU-F-11 | A deterministic JSON-to-Atomese loader imports the pinned curriculum snapshot into an education-only AtomSpace and preserves source/version provenance. |
-| EDU-F-12 | A tested MeTTa policy emits only `question`, `hint`, or `explain` using the fixed turn-1/turn-2/turn-3+ thresholds; safety and teacher handoff controls override it. |
+| EDU-F-12 | A tested MeTTa OpenPsi-inspired selector scores the five hard-coded schematics from a bounded explicit support request or the objective turn-based `auto` default; safety and teacher controls override it. |
 | EDU-F-13 | Python calls the LLM only after policy selection and returns rendered text as a typed `GroundedLink` associated with the intent and curriculum provenance. |
 | EDU-F-14 | Every MVP interaction produces a bounded, session-local episodic atom with STI/LTI metadata; episodes are cleared at session end and never enter general or durable memory. |
 | EDU-F-15 | Full-text episode capture is permitted only for synthetic development/evaluation fixtures; real student text remains disabled absent separate approval. |
@@ -378,9 +473,10 @@ validated assessment.
   runtime.
 - Test JSON-to-Atomese determinism and prove imported facts retain source IDs
   and provenance.
-- Test all three exact policy thresholds, pause/roster controls, malformed
-  grounding, and episode cleanup using synthetic fixtures. Teacher handoff
-  behavior remains a separate product requirement to implement and validate.
+- Test all five schematics, explicit support requests, `auto` turn defaults,
+  pause/roster controls, malformed grounding, and episode cleanup using
+  synthetic fixtures. Teacher handoff behavior remains a separate product
+  requirement to implement and validate.
 - Demonstrate that classroom tool allowlisting holds at runtime, not only in
   prompts or tests with stubs.
 - Demonstrate isolation, pause, timeout, disconnect, and explicit error paths.
@@ -414,16 +510,19 @@ Passing a software test suite alone does not satisfy these gates.
 
 The MVP implementation includes a token-authenticated FastAPI boundary,
 source-pinned Grade 6-12 curriculum JSON-to-Atomese import, isolated
-Hyperon/MeTTa learner spaces, the deterministic three-move policy, Python-only
-Groq grounding, explicit GroundedLink Atomese output, and bounded in-memory
-episodes with STI/LTI metadata links. The API has pause, roster, session
-cleanup, and explicit error paths. This does not constitute school approval,
-educator validation, or production readiness.
+Hyperon/MeTTa learner spaces, deterministic OpenPsi-inspired action selection
+from five hard-coded schematics, Python-only Groq grounding, explicit
+GroundedLink Atomese output, and bounded in-memory episodes with STI/LTI
+metadata links. The API has pause, roster, session cleanup, and explicit error
+paths. This does not constitute school approval, educator validation, or
+production readiness.
 
 The runtime does not include native Classic AtomSpace attention semantics,
-durable learner memory, ECAN, MOSES, a sensor adapter, or Codey hardware
-control. The evaluation set remains a draft pending teacher review. Use
-synthetic, non-identifying data only.
+durable learner memory, the external Hyperon OpenPsi runtime, ECAN, MOSES, a
+sensor adapter, or Codey hardware control. The active selector uses only
+explicit support preference and turn count; it does not infer or update
+emotion, engagement, certainty, or mastery. The evaluation set remains a
+draft pending teacher review. Use synthetic, non-identifying data only.
 
 ## 11. Decisions needed before pilot
 
@@ -438,20 +537,23 @@ alignment:
 4. Whether sensor interaction is part of the first Codey pilot or a later
    phase; the default in this draft is later.
 5. What educator review and measured evaluation criteria are required before
-   the fixed policy thresholds or curriculum scope are approved.
+   the hard-coded schematics, support options, scoring, or curriculum scope
+   are approved.
 6. What measurable evidence would justify saying a learner improved, without
    turning a practice response into a high-stakes mastery judgment.
 
 ## 12. Alignment statement
 
 The intended direction is a **teacher-supervised, OpenCog-compliant sole
-runtime** that uses a curriculum graph and a fixed MeTTa tutoring policy to
+runtime** that uses a curriculum graph and inspectable MeTTa schematics to
 choose a bounded teaching move; uses an LLM only to express that move in
 natural language; keeps any learner evidence private, minimal, and
 non-consequential; and treats Codey's physical presence as an optional
 project-learning aid, not permission for the tutor to control the robot.
+The current action selector is OpenPsi-inspired Phase 1, not integration of
+the external OpenPsi runtime or a learner-state diagnosis system.
 
 The first build should prove one educator-approved learning interaction and
 its safety/data boundaries end to end. Broad grades, persistent learner
-modeling, ECAN, MOSES, and robot actuation come only after their separate
-technical and educator gates pass.
+modeling, external OpenPsi components, ECAN, MOSES, and robot actuation come
+only after their separate technical and educator gates pass.
