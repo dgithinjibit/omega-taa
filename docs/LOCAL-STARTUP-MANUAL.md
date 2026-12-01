@@ -23,27 +23,21 @@ From the repository root, copy `.env.example` to `.env`. Set:
 
 Keep `.env` local and never paste credentials into source, logs, or screenshots.
 
-## Install
+## Start
+
+From the repository root, run the launcher. It creates `.venv` if needed,
+installs the backend dependencies from `backend/requirements.txt` (including
+the pinned Hyperon version), installs frontend packages when missing or
+outdated, and starts both development servers:
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
-npm install
+./scripts/dev.sh
 ```
 
-## Run
-
-Start the API from the repository root:
-
-```sh
-.venv/bin/python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-In another terminal:
-
-```sh
-npm run dev
-```
+In VS Code, use **Terminal: Run Task** → **Start frontend and backend**.
+Press Ctrl+C in the task terminal to stop both servers.
+If the default ports are occupied, set `BACKEND_PORT` and/or `FRONTEND_PORT`
+before running the script.
 
 Open the Vite URL printed in the terminal. The Vite proxy adds
 `EDUCATION_API_TOKEN` to API requests server-side; the browser does not receive

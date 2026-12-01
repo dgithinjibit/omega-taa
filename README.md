@@ -43,15 +43,18 @@ Atomese metadata, not claims about Classic AtomSpace semantics. STI starts at
    npm install
    ```
 
-4. Start the API and frontend in separate terminals:
+4. From the repository root, start both services and install their dependencies:
 
    ```sh
-   .venv/bin/python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+   ./scripts/dev.sh
    ```
 
-   ```sh
-   npm run dev
-   ```
+   The script creates `.venv` when needed, installs `backend/requirements.txt`
+   (including Hyperon), installs frontend packages when missing or outdated,
+   then starts the API and Vite frontend together. Stop both with Ctrl+C. In
+   VS Code, run **Terminal: Run Task** → **Start frontend and backend**.
+   If the default ports are occupied, set `BACKEND_PORT` and/or
+   `FRONTEND_PORT` before running the script.
 
    Open the Vite URL printed in the frontend terminal. Vite adds the API bearer
    token server-side; it is not exposed to browser code.

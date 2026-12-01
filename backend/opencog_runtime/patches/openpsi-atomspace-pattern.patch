@@ -1,0 +1,34 @@
+diff --git a/opencog/openpsi/OpenPsiRules.cc b/opencog/openpsi/OpenPsiRules.cc
+--- a/opencog/openpsi/OpenPsiRules.cc
++++ b/opencog/openpsi/OpenPsiRules.cc
+@@ -68,9 +68,14 @@ Handle OpenPsiRules::add_rule(const HandleSeq& context, const Handle& action,
+     // @ https://github.com/opencog/opencog/pull/2899 for what the
+     // alternative might be.
+ 
+-    // Add to the index of rules.
+-    PatternLinkPtr query_body = \
+-      createPatternLink(std::move(Handle(createLink(std::move(context), AND_LINK))));
++    Handle context_body;
++    if (context.size() == 1) {
++      context_body = context.front();
++    } else {
++      context_body = _as->add_link(AND_LINK, HandleSeq(context));
++    }
++    Handle query = _as->add_link(PATTERN_LINK, HandleSeq{context_body});
++    PatternLinkPtr query_body = PatternLinkCast(query);
+     _psi_rules[rule] = std::make_tuple(context, action, goal, query_body);
+   }
+ 
+diff --git a/opencog/openpsi/OpenPsiRules.h b/opencog/openpsi/OpenPsiRules.h
+--- a/opencog/openpsi/OpenPsiRules.h
++++ b/opencog/openpsi/OpenPsiRules.h
+@@ -88,7 +88,7 @@ private:
+   /**
+    * The structure of the tuple is (context, action, goal, query),
+-   * where queryis a PatternLink that isn't added to the atomspace, and
+-   * is used to check if the rule is satisfiable.
++   * where query is a PatternLink used to check if the rule context is
++   * satisfiable.
+    */
+   // TODO Should these entries be a member of Rules class?
+   typedef std::tuple<HandleSeq, Handle, Handle, PatternLinkPtr> PsiTuple;

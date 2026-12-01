@@ -1,0 +1,8 @@
+diff --git a/opencog/cogserver/modules/CMakeLists.txt b/opencog/cogserver/modules/CMakeLists.txt
+--- a/opencog/cogserver/modules/CMakeLists.txt
++++ b/opencog/cogserver/modules/CMakeLists.txt
+@@ -2,3 +2,4 @@
+ ADD_SUBDIRECTORY(commands)
++ADD_SUBDIRECTORY(agents)
+ 
+ IF (HAVE_CYTHON)

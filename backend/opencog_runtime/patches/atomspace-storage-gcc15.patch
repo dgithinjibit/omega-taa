@@ -1,0 +1,23 @@
+diff --git a/opencog/persist/json/JSCommands.cc b/opencog/persist/json/JSCommands.cc
+index 91bde6a..88c5d42 100644
+--- a/opencog/persist/json/JSCommands.cc
++++ b/opencog/persist/json/JSCommands.cc
+@@ -20,6 +20,7 @@
+  */
+ 
+ #include <time.h>
++#include <algorithm>
+ 
+ #include <functional>
+ #include <iomanip>
+diff --git a/opencog/persist/tlb/TLB.cc b/opencog/persist/tlb/TLB.cc
+index 9b390b5..664f304 100644
+--- a/opencog/persist/tlb/TLB.cc
++++ b/opencog/persist/tlb/TLB.cc
+@@ -19,5 +19,6 @@
+  */
+ 
++#include <algorithm>
+ #include <opencog/util/oc_assert.h>
+ #include <opencog/atomspace/AtomSpace.h>
+ #include "TLB.h"

@@ -1,0 +1,60 @@
+diff --git a/opencog/openpsi/OpenPsiSatisfier.h b/opencog/openpsi/OpenPsiSatisfier.h
+--- a/opencog/openpsi/OpenPsiSatisfier.h
++++ b/opencog/openpsi/OpenPsiSatisfier.h
+@@ -44,5 +44,6 @@ public:
+ OpenPsiSatisfier(AtomSpace* as,
+-                 OpenPsiImplicator* implicator);
++                 OpenPsiImplicator* implicator,
++                 const Handle& cache_key);
+ 
+   /**
+    * Return true if a single grounding has been found.
+@@ -56,5 +57,6 @@ public:
+ 
+   OpenPsiImplicator* _implicator;
++  Handle _cache_key;
+ 
+   // Because two of the ancestor classes that this class inherites
+   // from have _as variable.
+diff --git a/opencog/openpsi/OpenPsiSatisfier.cc b/opencog/openpsi/OpenPsiSatisfier.cc
+--- a/opencog/openpsi/OpenPsiSatisfier.cc
++++ b/opencog/openpsi/OpenPsiSatisfier.cc
+@@ -32,5 +32,7 @@ OpenPsiSatisfier::OpenPsiSatisfier(AtomSpace* as,
+-                                   OpenPsiImplicator* implicator) :
++                                   OpenPsiImplicator* implicator,
++                                   const Handle& cache_key) :
+   Satisfier(as)
+ {
+   _implicator = implicator;
++  _cache_key = cache_key;
+ }
+@@ -63,8 +65,8 @@ bool OpenPsiSatisfier::grounding(const HandleMap &var_soln,
+     // TODO: If we are here it means the suggested groundings doesn't have
+     // VariableNodes, and can be cached. This doesn't account for terms
+     // that are under QuoteLink, or other similar type links. How should
+     // such cases be handled?
+ 
+     // Store the result in cache.
+-    _implicator -> _satisfiability_cache[_pattern_body] = var_soln;
++    _implicator -> _satisfiability_cache[_cache_key] = var_soln;
+ 
+@@ -76,6 +78,6 @@ bool OpenPsiSatisfier::grounding(const HandleMap &var_soln,
+   } else if (not _have_variables) {
+     // This happens when InitiateSearchCB::no_search has groundings -- when
+     // there is only constant (probably evaluatable) but no variable in the
+     // pattern
+-    _implicator -> _satisfiability_cache[_pattern_body] = var_soln;
++    _implicator -> _satisfiability_cache[_cache_key] = var_soln;
+     return true;
+diff --git a/opencog/openpsi/OpenPsiImplicator.cc b/opencog/openpsi/OpenPsiImplicator.cc
+--- a/opencog/openpsi/OpenPsiImplicator.cc
++++ b/opencog/openpsi/OpenPsiImplicator.cc
+@@ -48,7 +48,7 @@ TruthValuePtr OpenPsiImplicator::check_satisfiability(const Handle& rule,
+   // Always update cache to clear any previous result.
+   // TODO: Add cache per atomspace.
+   _satisfiability_cache.erase(query_body);
+   _pattern_seen.insert(query_body);
+ 
+-  OpenPsiSatisfier sater(_as, this);
++  OpenPsiSatisfier sater(_as, this, query_body);
+   sater.satisfy(query);

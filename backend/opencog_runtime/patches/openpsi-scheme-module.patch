@@ -1,0 +1,10 @@
+diff --git a/opencog/cython/opencog/openpsi.pyx b/opencog/cython/opencog/openpsi.pyx
+--- a/opencog/cython/opencog/openpsi.pyx
++++ b/opencog/cython/opencog/openpsi.pyx
+@@ -4,5 +4,5 @@
+ from opencog.atomspace cimport *
+-from opencog.scheme_wrapper import scheme_eval, scheme_eval_h, scheme_eval_v
++from opencog.scheme import scheme_eval, scheme_eval_h, scheme_eval_v
+ from opencog.type_constructors import ConceptNode
+ 
+ is_scm_initialized = False

@@ -1,0 +1,78 @@
+diff --git a/opencog/attention/AttentionUtils.cc b/opencog/attention/AttentionUtils.cc
+--- a/opencog/attention/AttentionUtils.cc
++++ b/opencog/attention/AttentionUtils.cc
+@@ -1,5 +1,6 @@
+ #include "AttentionUtils.h"
+ #include <opencog/atoms/atom_types/NameServer.h>
+ #include <opencog/attentionbank/types/atom_types.h>
++#include <algorithm>
+ 
+ namespace opencog
+ {
+diff --git a/opencog/attention/ForgettingAgent.h b/opencog/attention/ForgettingAgent.h
+--- a/opencog/attention/ForgettingAgent.h
++++ b/opencog/attention/ForgettingAgent.h
+@@ -30,4 +30,5 @@
+ #include <opencog/atomspace/AtomSpace.h>
+ #include <opencog/attentionbank/bank/AttentionBank.h>
+ #include <opencog/attentionbank/avalue/AttentionValue.h>
++#include <opencog/atoms/truthvalue/TruthValue.h>
+ #include <opencog/cogserver/modules/agents/Agent.h>
+@@ -113,8 +114,8 @@
+         if (lti1 != lti2) return lti1 < lti2;
+         else {
+             double tv1, tv2;
+-            tv1 = fabs(h1->getValue(truth_key())->get_mean());
+-            tv2 = fabs(h2->getValue(truth_key())->get_mean());
++            tv1 = fabs(TruthValueCast(h1->getValue(truth_key()))->get_mean());
++            tv2 = fabs(TruthValueCast(h2->getValue(truth_key()))->get_mean());
+             return tv1 < tv2;
+         }
+     }
+diff --git a/opencog/attention/ImportanceDiffusionBase.cc b/opencog/attention/ImportanceDiffusionBase.cc
+--- a/opencog/attention/ImportanceDiffusionBase.cc
++++ b/opencog/attention/ImportanceDiffusionBase.cc
+@@ -35,4 +35,5 @@
+ #include <opencog/atomspace/AtomSpace.h>
++#include <opencog/atoms/truthvalue/TruthValue.h>
+ #include <opencog/cogserver/server/CogServer.h>
+ #include <opencog/attentionbank/types/atom_types.h>
+ #include <opencog/attentionbank/bank/AttentionBank.h>
+@@ -344,8 +345,8 @@
+     for (Handle target : targets)
+     {
+         // Find the hebbian link that connects the source atom to this target
+-        Handle link = _as->get_handle(ASYMMETRIC_HEBBIAN_LINK, source, target);
++        Handle link = _as->get_handle(ASYMMETRIC_HEBBIAN_LINK, HandleSeq{source, target});
+ 
+         // Calculate the discounted diffusion amount based on the link
+         // attributes
+         double diffusionAmount =
+@@ -464,8 +465,8 @@
+ double ImportanceDiffusionBase::calculateHebbianDiffusionPercentage(
+         Handle h)
+ {
+-    strength_t strength = h->getValue(turth_key())->get_mean();
+-    confidence_t confidence = h->getValue(truth_key())->get_confidence();
++    strength_t strength = TruthValueCast(h->getValue(truth_key()))->get_mean();
++    confidence_t confidence = TruthValueCast(h->getValue(truth_key()))->get_confidence();
+ 
+     return strength * confidence;
+ }
+diff --git a/opencog/attention/HebbianCreationAgent.cc b/opencog/attention/HebbianCreationAgent.cc
+--- a/opencog/attention/HebbianCreationAgent.cc
++++ b/opencog/attention/HebbianCreationAgent.cc
+@@ -24,7 +24,6 @@
+ 
+ #include <opencog/atoms/atom_types/NameServer.h>
+ #include <opencog/atoms/base/Link.h>
+-#include <opencog/atoms/truthvalue/IndefiniteTruthValue.h>
+ #include <opencog/atoms/truthvalue/SimpleTruthValue.h>
+ #include <opencog/attentionbank/types/atom_types.h>
+ 
+@@ -128,1 +127,1 @@
+-                Handle link = _as->get_handle(ASYMMETRIC_HEBBIAN_LINK, source, target);
++                Handle link = _as->get_handle(ASYMMETRIC_HEBBIAN_LINK, HandleSeq{source, target});
+@@ -159,1 +158,1 @@
+-    link->setValue(truth_key(), SimpleTruthValue::createTV(0.5, 0.1));
++    link->setValue(truth_key(), createSimpleTruthValue(0.5, 0.1));

@@ -1,0 +1,8 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -86,2 +86,4 @@
+ 	ADD_DEFINITIONS(-DHAVE_ATOMSPACE)
++	# Match AtomSpace's sparsehash-dependent public class layouts.
++	ADD_DEFINITIONS(-DHAVE_SPARSEHASH)
+ 	SET(HAVE_ATOMSPACE 1)

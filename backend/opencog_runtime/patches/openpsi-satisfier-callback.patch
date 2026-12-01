@@ -1,0 +1,30 @@
+diff --git a/opencog/openpsi/OpenPsiSatisfier.h b/opencog/openpsi/OpenPsiSatisfier.h
+--- a/opencog/openpsi/OpenPsiSatisfier.h
++++ b/opencog/openpsi/OpenPsiSatisfier.h
+@@ -47,7 +47,9 @@ public:
+    * Return true if a single grounding has been found.
+    */
+   bool grounding(const HandleMap &var_soln,
+                  const HandleMap &term_soln);
++  bool propose_grounding(const GroundingMap &var_soln,
++                         const GroundingMap &term_soln) override;
+ 
+   private:
+ 
+diff --git a/opencog/openpsi/OpenPsiSatisfier.cc b/opencog/openpsi/OpenPsiSatisfier.cc
+--- a/opencog/openpsi/OpenPsiSatisfier.cc
++++ b/opencog/openpsi/OpenPsiSatisfier.cc
+@@ -36,6 +36,13 @@ OpenPsiSatisfier::OpenPsiSatisfier(AtomSpace* as,
+   _implicator = implicator;
+ }
+ 
++bool OpenPsiSatisfier::propose_grounding(const GroundingMap &var_soln,
++                                         const GroundingMap &term_soln)
++{
++  if (not grounding(var_soln, term_soln)) return false;
++  return Satisfier::propose_grounding(var_soln, term_soln);
++}
++
+ bool OpenPsiSatisfier::grounding(const HandleMap &var_soln,
+                                   const HandleMap &term_soln)
+ {

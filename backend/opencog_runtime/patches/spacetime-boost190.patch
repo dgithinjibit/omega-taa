@@ -1,0 +1,11 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -85,6 +85,6 @@ SET(MIN_BOOST 1.46)
+ 
+ # Required boost packages
+-FIND_PACKAGE(Boost ${MIN_BOOST} COMPONENTS system REQUIRED)
++FIND_PACKAGE(Boost ${MIN_BOOST} REQUIRED)
+ 
+ IF(Boost_FOUND)
+ 	SET(Boost_FOUND_SAVE 1)

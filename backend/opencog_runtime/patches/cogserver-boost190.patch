@@ -1,0 +1,11 @@
+diff --git a/opencog/network/NetworkServer.h b/opencog/network/NetworkServer.h
+--- a/opencog/network/NetworkServer.h
++++ b/opencog/network/NetworkServer.h
+@@ -44,6 +44,6 @@
+     std::string _name;
+     short _port;
+     std::atomic_bool _running;
+-    boost::asio::io_service _io_service;
++    boost::asio::io_context _io_service;
+     boost::asio::ip::tcp::acceptor _acceptor;
+     std::thread* _listener_thread;

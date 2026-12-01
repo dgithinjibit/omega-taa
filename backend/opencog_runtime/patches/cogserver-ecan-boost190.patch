@@ -1,0 +1,19 @@
+diff --git a/opencog/network/NetworkServer.h b/opencog/network/NetworkServer.h
+--- a/opencog/network/NetworkServer.h
++++ b/opencog/network/NetworkServer.h
+@@ -42,6 +42,6 @@ class NetworkServer
+ protected:
+     bool _running;
+     short _port;
+-    boost::asio::io_service _io_service;
++    boost::asio::io_context _io_service;
+     boost::asio::ip::tcp::acceptor _acceptor;
+     std::thread* _listener_thread;
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -97,3 +97,3 @@
+ # Required boost packages
+-FIND_PACKAGE(Boost ${MIN_BOOST} COMPONENTS filesystem system REQUIRED)
++FIND_PACKAGE(Boost ${MIN_BOOST} COMPONENTS filesystem REQUIRED)
+ 
