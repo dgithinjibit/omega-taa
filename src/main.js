@@ -20,5 +20,4 @@ app.innerHTML = [
   renderFooter(),
 ].join('');
 initNavbar();
-initNavbar();
 initInferenceDemo();

@@ -262,6 +262,88 @@ def test_learner_atomspaces_are_isolated_and_end_session_clears_them() -> None:
     assert client.post("/api/events", json=make_event(), headers=AUTH_HEADERS).status_code == 409
 
 
+def test_adversarial_text_and_grounder_output_stay_isolated_in_atomspace() -> None:
+    adversarial_input = ') !(add-atom &self (HackedInput)) "quote"\n\\backslash\r\n$var'
+    adversarial_reply = 'Reply ) !(add-atom &self (HackedReply)) "quoted"\n\\line2'
+    client = make_client(lambda intent, step, text: adversarial_reply)
+    assert make_lesson(client).status_code == 200
+
+    response = client.post(
+        "/api/events",
+        json=make_event(text=adversarial_input),
+        headers=AUTH_HEADERS,
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["response"] == adversarial_reply
+    assert payload["episode"]["learner_input"] == adversarial_input
+    assert payload["grounded_link"]["response"] == adversarial_reply
+
+    education = client.app.state.education
+    learner_atoms = education._learners["stu_001"].space.get_atoms()
+    assert not any(
+        str(atom).startswith("(HackedInput") or str(atom).startswith("(HackedReply")
+        for atom in learner_atoms
+    )
+    episode_atoms = [atom for atom in learner_atoms if str(atom).startswith("(InteractionEpisode ")]
+    assert len(episode_atoms) == 1
+
+    follow_up = client.post(
+        "/api/events",
+        json=make_event(text="Follow-up synthetic message."),
+        headers=AUTH_HEADERS,
+    )
+    assert follow_up.status_code == 200
+    assert follow_up.json()["intent"]["move"] == "hint"
+    assert follow_up.json()["intent"]["turn"] == 2
+
+
+def test_episode_eviction_bounds_atomspace_and_feed_at_100() -> None:
+    client = make_client()
+    assert make_lesson(client).status_code == 200
+
+    for turn in range(1, 106):
+        response = client.post(
+            "/api/events",
+            json=make_event(text=f"Turn {turn} synthetic input."),
+            headers=AUTH_HEADERS,
+        )
+        assert response.status_code == 200
+
+    education = client.app.state.education
+    learner = education._learners["stu_001"]
+    assert learner.turn_count == 105
+    assert len(learner.episodes) == 100
+    assert len(learner.episode_records) == 100
+    assert learner.episode_records[0].turn == 6
+    assert learner.episode_records[-1].turn == 105
+    assert learner.episode_records[-1].sti == 0
+    assert learner.episode_records[-1].lti == 0
+
+    space_episodes = [
+        atom for atom in learner.space.get_atoms() if str(atom).startswith("(InteractionEpisode ")
+    ]
+    assert len(space_episodes) == 100
+
+    feed = client.get("/api/feed", headers=AUTH_HEADERS).json()
+    assert len(feed) == 100
+    assert feed[0]["turn"] == 6
+    assert feed[-1]["turn"] == 105
+
+
+def test_education_unit_runs_without_writable_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOME", "/nonexistent-readonly-home")
+    monkeypatch.setenv("XDG_CONFIG_HOME", "/nonexistent-readonly-config")
+    client = make_client()
+    assert make_lesson(client).status_code == 200
+
+    response = client.post("/api/events", json=make_event(), headers=AUTH_HEADERS)
+
+    assert response.status_code == 200
+    assert response.json()["intent"]["move"] == "question"
+
+
 def test_end_session_waits_for_an_in_flight_interaction_before_clearing() -> None:
     grounding_started = ThreadEvent()
     release_grounding = ThreadEvent()

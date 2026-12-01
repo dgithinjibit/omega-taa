@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Annotated, Callable, Literal
 from uuid import uuid4
 
-from hyperon import Atom, E, G, GroundingSpaceRef, MeTTa, S, ValueObject
+from hyperon import Atom, E, Environment, G, GroundingSpaceRef, MeTTa, S, ValueObject
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.ai_curriculum import (
@@ -482,11 +482,14 @@ class EducationUnit:
         if session is not None:
             return session
 
-        metta = MeTTa()
+        metta = MeTTa(env_builder=Environment.custom_env())
         space = metta.space()
-        for atom in self._atomese_template:
-            metta.run(f"!(add-atom &self {atom})")
-        metta.run(self._policy_source)
+        try:
+            for atom in self._atomese_template:
+                space.add_atom(atom)
+            metta.run(self._policy_source)
+        except RuntimeError as error:
+            raise PolicyExecutionError("The MeTTa session initialization failed.") from error
         session = _LearnerSession(metta=metta, space=space)
         self._learners[student_id] = session
         return session
@@ -579,7 +582,10 @@ class EducationUnit:
         if grounded_atom is not None:
             episode_children.append(grounded_atom)
         episode_atom = E(S("InteractionEpisode"), *episode_children)
-        learner.metta.run(f"!(add-atom &self {episode_atom})")
+        try:
+            learner.space.add_atom(episode_atom)
+        except RuntimeError as error:
+            raise PolicyExecutionError("Failed to record the episode in the AtomSpace.") from error
         learner.episodes.append((episode_id, episode_atom))
         record = InteractionEpisode(
             episode_id=episode_id,
@@ -600,7 +606,13 @@ class EducationUnit:
         learner.episode_records.append(record)
         self._feed.append(record)
         if len(learner.episodes) > _MAX_EPISODES:
-            _, expired_atom = learner.episodes.popleft()
-            learner.metta.run(f"!(remove-atom &self {expired_atom})")
+            _, expired_atom = learner.episodes[0]
+            try:
+                learner.space.remove_atom(expired_atom)
+            except RuntimeError as error:
+                raise PolicyExecutionError(
+                    "Failed to prune expired episodes from the AtomSpace."
+                ) from error
+            learner.episodes.popleft()
             learner.episode_records.popleft()
         return record

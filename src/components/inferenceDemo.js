@@ -494,7 +494,7 @@ async function runTrace() {
     setBackendStatus(true);
     setRequestStatus(`MeTTa selected ${result.intent.schematic_id}; the grounded response and episode are recorded.`);
   } catch (error) {
-    setBackendStatus(null);
+    setBackendStatus(false);
     setRequestStatus(error.message, true);
   } finally {
     setBusy(false);
@@ -553,6 +553,6 @@ export function initInferenceDemo() {
   });
 
   renderCurriculumStep();
-  setBackendStatus(false);
+  setBackendStatus(null);
   setRequestStatus('Ask the co-tutor to begin the selected curriculum step.');
 }
