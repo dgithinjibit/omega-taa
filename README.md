@@ -1,4 +1,4 @@
-# CodeYetu Education Unit
+# Syncsenta Education Unit
 
 A teacher-supervised AI-literacy co-tutor prototype. The current Phase 1
 service uses OpenCog Hyperon/MeTTa; the Phase 2 target is the actual OpenCog
