@@ -11,9 +11,10 @@ In production, this would be an append-only log (e.g. a Postgres table with
 no UPDATE/DELETE grants, or a blockchain-style hash chain). For the prototype,
 we use an in-memory list that supports append and read only.
 """
+
 import time
 import uuid
-from typing import List, Dict
+from typing import Dict, List
 
 _audit_trail: List[Dict] = []
 
@@ -53,15 +54,17 @@ def log_action(
         return action_id
 
     new_id = f"act_{uuid.uuid4().hex[:8]}"
-    _audit_trail.append({
-        "action_id": new_id,
-        "timestamp": time.time(),
-        "rule_id": rule_id,
-        "input_atoms": input_atoms or [],
-        "output_atoms": output_atoms or [],
-        "confidence": confidence,
-        "approval": approval,
-    })
+    _audit_trail.append(
+        {
+            "action_id": new_id,
+            "timestamp": time.time(),
+            "rule_id": rule_id,
+            "input_atoms": input_atoms or [],
+            "output_atoms": output_atoms or [],
+            "confidence": confidence,
+            "approval": approval,
+        }
+    )
     return new_id
 
 

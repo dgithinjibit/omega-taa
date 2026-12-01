@@ -1,4 +1,4 @@
-ARG OMEGA_IMAGE=singularitynet/omega:v0.1.21
+ARG OMEGA_IMAGE=singularitynet/omega:v0.1.24
 FROM ${OMEGA_IMAGE}
 
 COPY backend/metta/omega-plugins.yaml /PeTTa/repos/Omega/config/plugins.yaml
@@ -6,8 +6,72 @@ COPY backend/metta/omega-groq.yaml /PeTTa/repos/Omega/config/config.yaml
 COPY backend/metta/skills.metta /PeTTa/repos/omega-taa/backend/metta/skills.metta
 COPY backend/omega_runtime/omega_taa_channel.py /PeTTa/repos/omega-taa/backend/omega_runtime/omega_taa_channel.py
 
+# The upstream loop exposes static skills independently of the plugin registry.
+# The classroom profile uses only its explicitly registered dynamic skills.
+RUN python3 - <<'PY'
+from pathlib import Path
+
+skills_path = Path("/PeTTa/repos/Omega/src/skills.metta")
+skills = skills_path.read_text()
+start = "(= (getStaticSkills)\n"
+end = "\n; Add skill to the list of skills available to the agent."
+if skills.count(start) != 1 or skills.count(end) != 1:
+    raise SystemExit("Unexpected Omega static skill catalogue; refusing classroom image build.")
+start_index = skills.index(start)
+end_index = skills.index(end, start_index)
+skills = skills[:start_index] + "(= (getStaticSkills) ())\n" + skills[end_index:]
+skills_path.write_text(skills)
+
+helper_path = Path("/PeTTa/repos/Omega/src/helper.py")
+helper = helper_path.read_text()
+start = "STATIC_LLM_COMMANDS = {"
+end = "\nLLM_COMMANDS = set(STATIC_LLM_COMMANDS)"
+if helper.count(start) != 1 or helper.count(end) != 1:
+    raise SystemExit("Unexpected Omega command allowlist; refusing classroom image build.")
+start_index = helper.index(start)
+end_index = helper.index(end, start_index)
+helper = helper[:start_index] + "STATIC_LLM_COMMANDS = set()" + helper[end_index:]
+helper_path.write_text(helper)
+PY
+
 # Omega scrubs its environment at entrypoint startup. Preserve only the
 # provider credential needed by its OpenAI-compatible client.
 RUN grep -Fq 'TEST_SERVER_IP"' /PeTTa/repos/Omega/entrypoint.sh \
     && sed -i 's/TEST_SERVER_IP"/TEST_SERVER_IP OPENAIAPI_API_KEY"/' /PeTTa/repos/Omega/entrypoint.sh \
-    && grep -Fq 'TEST_SERVER_IP OPENAIAPI_API_KEY"' /PeTTa/repos/Omega/entrypoint.sh
+    && grep -Fq 'TEST_SERVER_IP OPENAIAPI_API_KEY"' /PeTTa/repos/Omega/entrypoint.sh \
+    && grep -Fq '(= (getStaticSkills) ())' /PeTTa/repos/Omega/src/skills.metta \
+    && grep -Fq 'STATIC_LLM_COMMANDS = set()' /PeTTa/repos/Omega/src/helper.py
+
+RUN PYTHONPATH=/PeTTa/repos/Omega:/PeTTa/repos/Omega/src python3 - <<'PY'
+import helper
+
+blocked = (
+    "append-file",
+    "episodes",
+    "metta",
+    "pin",
+    "query",
+    "read-file",
+    "remember",
+    "search",
+    "send",
+    "shell",
+    "version",
+    "websearch",
+    "write-file",
+    "get-io-policy",
+    "write-file-b64",
+    "delete-file",
+)
+for command in blocked:
+    if command in helper.LLM_COMMANDS:
+        raise SystemExit(f"General-purpose Omega command remains enabled: {command}")
+    if "UNKNOWN_SKILL_CALL" not in helper.balance_parentheses(f"{command} test"):
+        raise SystemExit(f"General-purpose Omega command is still accepted: {command}")
+
+for command in ("co-tutor-explain", "co-tutor-respond"):
+    helper.add_llm_command(command)
+    if not helper.starts_command_line(f"{command} test"):
+        raise SystemExit(f"Classroom skill command was not registered: {command}")
+print("Omega classroom command allowlist verified.")
+PY

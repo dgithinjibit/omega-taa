@@ -68,6 +68,9 @@ class OmegaTaaChannel(channels.CommChannel):
     def send(self, message: str) -> None:
         request_id = self._request_id
         if request_id is None:
+            if message == "Omega unknown" or message.startswith("Omega version="):
+                logger.info("Omega startup version: %s", message)
+                return
             raise RuntimeError("Cannot send a tutor response without an active request.")
         with self._socket_lock:
             active_socket = self._socket
@@ -78,6 +81,36 @@ class OmegaTaaChannel(channels.CommChannel):
             "type": "response",
             "request_id": request_id,
             "text": str(message),
+        }
+        with self._send_lock:
+            active_socket.send(json.dumps(frame))
+            self._request_id = None
+
+    def report_inference(
+        self,
+        engine: str,
+        rule: str,
+        first_premise: str,
+        second_premise: str,
+        result: str,
+    ) -> None:
+        request_id = self._request_id
+        if request_id is None:
+            raise RuntimeError("Cannot report inference without an active request.")
+        with self._socket_lock:
+            active_socket = self._socket
+        if active_socket is None:
+            raise RuntimeError("Omega TAA WebSocket is disconnected.")
+
+        frame = {
+            "type": "inference",
+            "request_id": request_id,
+            "evidence": {
+                "engine": engine,
+                "rule": rule,
+                "premises": [first_premise, second_premise],
+                "result": result,
+            },
         }
         with self._send_lock:
             active_socket.send(json.dumps(frame))
@@ -142,3 +175,18 @@ class OmegaTaaChannel(channels.CommChannel):
 
 def loadOmegaPlugin() -> None:
     channels.registerCommChannel("websocket", OmegaTaaChannel())
+
+
+def report_inference(
+    engine: str,
+    rule: str,
+    first_premise: str,
+    second_premise: str,
+    result: str,
+) -> str:
+    active_channel = getattr(channels, "_commchannel", None)
+    reporter = getattr(active_channel, "report_inference", None)
+    if not callable(reporter):
+        raise RuntimeError("The active Omega channel cannot report inference evidence.")
+    reporter(engine, rule, first_premise, second_premise, result)
+    return "INFERENCE-RECORDED"

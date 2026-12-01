@@ -107,7 +107,8 @@ OMEGA is not responsible for:
 The current integration is a bounded **conversational AI-literacy co-tutor**,
 not a Python-hosted evidence-inference API. The classroom adapter starts a
 lesson, validates the roster and pause state, and forwards an event to the
-Omega agent loop.
+Omega agent loop. It can return NAL/PLN evidence only when the Omega runtime
+reports it through the authenticated channel.
 
 ### Request
 
@@ -122,13 +123,16 @@ as instructions, and does not create atoms or learner diagnoses.
 ### Response
 
 The current response contains the event ID, lesson ID, Omega-generated reply,
-runtime identifier, and response timestamp. It does not claim an evidence
-trace, learner confidence, misconception inference, or teacher approval unless
-the Omega runtime actually returns and the adapter validates that information.
+runtime identifier, response timestamp, and `inference_evidence`. The evidence
+list is empty unless Omega reports a bounded NAL/PLN invocation. Each record
+contains the engine, supported rule, fixed premises, and returned MeTTa result.
+The Python adapter validates and transports these fields; it does not create
+atoms, run inference, or infer learner confidence or mastery.
 
-Future marketplace APIs may expose structured MeTTa evidence and inference
-traces, but those must be produced by the Omega/PeTTa runtime and tested. The
-Python transport must never synthesize them.
+The current proof skills use two fixed AI-literacy examples. They do not
+atomize arbitrary learner text or establish a misconception about a learner.
+An empty evidence list means that this turn has no recorded formal inference;
+the LLM response must not be presented as a proof.
 
 ### Actions and agency
 
@@ -138,6 +142,11 @@ intervention, physical robot control, or external delegation. The teacher may
 pause forwarding. Any future proactive action or robot control requires a
 separate capability, explicit policy, auditable authorization, and pilot
 approval; it is not implied by an LLM response.
+
+OpenPsi and its leak-tank motivation model are not integrated in this
+milestone. No attention or motivation is inferred, and no automatic student
+check-in prompt is sent. The current demo also remains disconnected from
+Jitsi/audio input.
 
 ## 6. Omega runtime, skills, and model policy
 
@@ -161,17 +170,21 @@ package have been removed from the active backend.
 4. Omega returns a response through the same authenticated channel. The bridge
    correlates it to the request and reports disconnects, malformed messages,
    and timeouts explicitly.
-5. Any additional NAL/PLN trace or structured learning-state inference must be
-   implemented and surfaced by Omega/MeTTa, not re-created as Python rules.
+5. The bounded NAL/PLN proof skills run inside Omega/MeTTa and report their
+   actual results through a separate request-correlated evidence frame. Broader
+   atomization or learning-state inference remains unimplemented and must be
+   designed and surfaced by Omega/MeTTa, not re-created as Python rules.
 
 ### Classroom skill boundary
 
 The dedicated `backend/metta/skills.metta` is loaded last in a minimal Omega
 profile. Its model-callable surface includes fixed explanations, hints,
-canonical answer checks, bounded curriculum checks, a follow-up question,
-and one response tool. Only the response tool sends a learner-facing message;
-the other skills return content to Omega's LLM loop. Event validation, pause
-state, and roster checks remain outside the model-callable tool list.
+canonical answer checks, bounded curriculum checks, two fixed NAL/PLN proof
+skills, a follow-up question, and one response tool. Only the response tool
+sends a learner-facing message; proof skills report their engine result to the
+teacher trace, while other skills return content to Omega's LLM loop. Event
+validation, pause state, and roster checks remain outside the model-callable
+tool list.
 
 The stock Omega [`src/skills.metta`](../../Omega/src/skills.metta) also
 registers broad capabilities, including shell, file access, web search, and
@@ -348,8 +361,9 @@ verify each item against current marketplace guidance:
 
 ### Gate B — controlled teacher evaluation
 
-- Teacher interface displays the learner/tutor exchange and current runtime
-  status; no fabricated evidence trace or inferred mastery score is shown.
+- Teacher interface displays the learner/tutor exchange, current runtime
+  status, and only runtime-reported NAL/PLN evidence; no fabricated trace or
+  inferred mastery score is shown.
 - Authentication, authorization, lesson isolation, safe logs, retention and
   deletion are implemented and tested.
 - Written school/privacy approval exists for the exact data and provider
@@ -421,12 +435,13 @@ pointed at Groq. The Python atomizer and Python reasoning package have been
 removed. Python and MeTTa unit tests pass, but those tests use a fake WebSocket
 peer and stubbed MeTTa plugin functions.
 
-The image is aligned to the local Omega v0.1.21 launcher, and its Dockerfile
+The image is aligned to the local Omega v0.1.24 launcher, and its Dockerfile
 adds the provider key to Omega's environment allowlist so the entrypoint does
-not discard it. Actual image build/startup remains unverified because this
-environment has no Docker or importable Hyperon runtime. A direct synthetic
-Groq strict-schema tool-call request received HTTP 403 (Cloudflare code 1010);
-this does not establish whether the configured key or model is valid. Omega's
+not discard it. The image builds locally, and one synthetic request has
+completed the authenticated API → Omega → Groq path end-to-end. A separate
+direct Groq strict-schema request previously received HTTP 403 (Cloudflare
+code 1010); that is distinct from the successful integrated exchange. A
+single response does not establish reliability or answer quality. Omega's
 stock conversation history also persists to its configured memory directory;
 this must be addressed before using learner data.
 

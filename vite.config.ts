@@ -1,10 +1,26 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-// https://vitejs.dev/config/
-export default defineConfig({
-  server: {
-    proxy: {
-      '/api': 'http://localhost:8000',
+export default defineConfig(({ mode }) => {
+  const apiToken = loadEnv(mode, process.cwd(), '').OMEGA_API_TOKEN;
+
+  if (!apiToken) {
+    console.warn('OMEGA_API_TOKEN is unset; proxied API requests will be rejected.');
+  }
+
+  return {
+    server: {
+      proxy: {
+        '/api': {
+          target: 'http://localhost:8000',
+          configure: (proxy) => {
+            if (apiToken) {
+              proxy.on('proxyReq', (proxyRequest) => {
+                proxyRequest.setHeader('Authorization', `Bearer ${apiToken}`);
+              });
+            }
+          },
+        },
+      },
     },
-  },
+  };
 });

@@ -7,8 +7,9 @@ there are no Python tutoring rules, Python inference engine, or offline
 reasoning fallback.**
 
 This is an integration prototype for synthetic lessons, not a production or
-school-approved system. The live Omega image and Groq tool-call path have not
-yet been run end-to-end in this environment.
+school-approved system. The rebuilt classroom image has been started and the
+live Omega/Groq response and NAL/PLN evidence paths have been verified with
+synthetic requests.
 
 ## What runs where
 
@@ -28,10 +29,16 @@ tutoring requests fail with HTTP 503. They do not switch to a Python or demo
 agent.
 
 The classroom profile exposes fixed AI-literacy explanations and hints,
-canonical practice checks, bounded curriculum checks, a follow-up question,
-and a single response tool. It removes Omega's general-purpose shell, file,
-web, arbitrary-MeTTa, workflow, and external-delegation skills from the
-model-callable catalogue.
+canonical practice checks, bounded curriculum checks, fixed NAL/PLN proof
+skills for two approved lesson examples, a follow-up question, and a response
+tool. When an engine runs, Omega reports its actual premises and result to the
+API; a turn without that report is explicitly shown as having no formal
+inference trace. The proof skills do not infer facts about individual learners.
+The profile removes Omega's general-purpose shell, file, web, arbitrary-MeTTa,
+workflow, and external-delegation skills from the model-callable catalogue.
+The classroom image also clears Omega's upstream static skill catalogue and
+built-in command registry; image-build checks verify that general-purpose
+commands are rejected while registered co-tutor skills remain available.
 
 ## Current status
 
@@ -39,10 +46,15 @@ model-callable catalogue.
 | --- | --- |
 | Python classroom adapter | Implemented; roster/pause checks, authenticated Omega WebSocket, correlated request/reply, explicit disconnected/timeout errors |
 | Omega skills | Restricted MeTTa co-tutor plugin is implemented and its functions pass isolated MeTTa tests |
+| Grade 6-12 curriculum | Source-pinned curriculum snapshot with ordered grade/step selection, canonical API context, and teacher-observed outcome checklist |
+| Formal inference | Bounded Omega MeTTa skills invoke NAL/PLN on fixed curriculum examples; per-turn evidence is transported separately from the LLM reply |
+| OpenPsi / leak tanks | Deferred; Omega v0.1.24 does not include this integration, and the tutor does not infer attention or motivation |
+| Live-class connection | Deferred; the current demo accepts synthetic HTTP events and is not connected to Jitsi |
 | Omega profile/image | Classroom plugin list, Groq provider profile, Dockerfile, and launcher are in this repository |
 | Active Python reasoning | Removed; there is no Python rule base or atomizer |
-| Actual Omega startup | Not verified here; this environment has no Docker command or importable Hyperon runtime |
-| Groq tool-call contract | The synthetic direct smoke check was blocked by Groq's HTTP 403 (Cloudflare code 1010); the live Omega/Groq path is not verified |
+| Omega image build | Built locally from the published `singularitynet/omega:v0.1.24` image |
+| Actual Omega startup | Rebuilt restricted image connects; synthetic live checks returned NAL and PLN evidence |
+| Groq tool-call contract | The live Omega/Groq path returned a response; a separate direct Groq smoke check previously received HTTP 403 (Cloudflare code 1010) |
 | Real classroom use | Not approved; use synthetic, non-identifying messages only |
 
 The MeTTa test harness stubs Omega's plugin-registration and channel functions.
@@ -58,6 +70,10 @@ Omega's generic `OPENAIAPI_API_KEY` slot; the request goes to Groq. An OpenAI
 API key is not needed or used.
 
 ## Run locally
+
+For a step-by-step operator guide covering Omega, the API, the frontend,
+verification, shutdown, and troubleshooting, see
+[docs/LOCAL-STARTUP-MANUAL.md](./docs/LOCAL-STARTUP-MANUAL.md).
 
 ### Prerequisites
 
@@ -91,17 +107,26 @@ export OMEGA_ROOT='../Omega'
 Copy the generated values to the root `.env` as well if you want the API and
 smoke scripts to load them automatically; never commit that file.
 
-The browser demo asks for `OMEGA_API_TOKEN` and holds it only in page memory.
-Do not use the shared token as production user identity or authorization.
+The local Vite proxy adds `OMEGA_API_TOKEN` server-side; the browser never
+receives it. This is a local-development convenience, not production
+authentication. Do not use the shared token as production user identity or
+authorization.
 
 Build the classroom image. Use the same Omega release as the local
 `$OMEGA_ROOT/scripts/omega` launcher:
 
 ```sh
 docker build \
-  --build-arg OMEGA_IMAGE=singularitynet/omega:v0.1.21 \
+  --build-arg OMEGA_IMAGE=singularitynet/omega:v0.1.24 \
   -f Dockerfile.omega \
   -t omega-taa-classroom:local .
+```
+
+The Omega source checkout must match the image tag. Fetch the matching
+launcher beside this repository:
+
+```sh
+git clone --depth 1 --branch v0.1.24 https://github.com/singnet/Omega.git ../Omega
 ```
 
 Start the API:
@@ -120,7 +145,8 @@ Start the Omega container in another terminal:
 sh ./scripts/run-omega-classroom.sh
 ```
 
-Then start the teacher-facing demo and enter `OMEGA_API_TOKEN` when prompted:
+Then start the teacher-facing demo. No token needs to be pasted into the page:
+the local Vite proxy reads `OMEGA_API_TOKEN` server-side.
 
 ```sh
 npm run dev
@@ -142,13 +168,19 @@ Content-Type: application/json
 {
   "lesson_id": "lesson_001",
   "student_ids": ["stu_001"],
-  "course": "CodeYetu AI Foundations",
-  "lesson": "AI Foundations Day 01",
-  "learning_objectives": [
-    "Distinguish a fixed rule, a learned prediction, and a proposed agent action."
-  ]
+  "grade_level": 6,
+  "curriculum_step_id": "1.1"
 }
 ```
+
+For curriculum-selected lessons, send both `grade_level` (6-12) and
+`curriculum_step_id`. The API validates the selection and uses canonical
+objectives from the shared curriculum snapshot. The browser presents the
+selected step's inquiry question, learning outcomes, lesson allocation, and
+suggested experiences. The data source and pinned commit are recorded in
+`data/ai-curriculum.json`; the source is a Kenyan CBE-aligned design, so verify
+local adoption with the school/KICD. The browser's teacher-observation checks
+stay in page memory only and are not learner scores or saved records.
 
 Send a synthetic event:
 
@@ -165,14 +197,16 @@ Content-Type: application/json
 }
 ```
 
-`POST /api/events` returns Omega's response. Other routes:
+`POST /api/events` returns Omega's response and an `inference_evidence` list.
+That list contains only evidence reported by the runtime's bounded NAL/PLN
+skills; it is empty when no formal engine ran. Other routes:
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Lesson and Omega connection status |
 | `POST` | `/api/lesson` | Start/reset lesson and roster |
 | `POST` | `/api/events` | Send a classroom event to Omega |
-| `GET` | `/api/feed` | Read response-only turns held in process memory |
+| `GET` | `/api/feed` | Read response and any reported inference evidence held in process memory |
 | `POST` | `/api/pause` | Block/unblock event forwarding |
 | `WS` | `/api/omega` | Internal authenticated Omega channel |
 
@@ -182,12 +216,16 @@ Content-Type: application/json
   model provider (Groq in the supplied profile); use synthetic text only.
 - Student roster references are validated by the API but are omitted, along
   with event timestamps, from the model context.
+- The grade-step outcome checklist is teacher-observed evidence, not automated
+  grading or a claim that a learner has mastered an outcome.
 - The API does not retain event text, but Omega's stock loop persists
   conversation history in its memory directory. The supplied launcher also
   uses Omega's persistent memory volume. That behavior needs an explicit
   approved retention design before using any learner data.
 - All HTTP API routes require a bearer token in `OMEGA_API_TOKEN`; the
-  internal Omega WebSocket has a different `OMEGA_CHANNEL_TOKEN`.
+  internal Omega WebSocket has a different `OMEGA_CHANNEL_TOKEN`. The local
+  Vite proxy attaches the HTTP token server-side so it is not exposed to the
+  browser.
 - The API token is a shared development credential, not per-user identity or
   role-based authorization. Use a trusted TLS reverse proxy, identity-aware
   authorization, rate limits, and request-size limits before any wider
@@ -202,24 +240,39 @@ Content-Type: application/json
 ## Tests
 
 ```sh
-make test
+make ci
 make test-metta
-npm run build
 ```
 
-`make test` covers the HTTP boundary and fake Omega channel. `make test-metta`
-uses the local MeTTa CLI with stubs. The real Docker image, Omega/PeTTa plugin
-startup, Groq tool call, and a live classroom exchange still need to be tested
-on a machine with the required runtime.
+`make ci` runs Python lint and formatting checks, frontend lint, the Python
+tests, and the frontend production build. Run `make lint` separately when you
+only need the static checks. `make test-metta` uses the local MeTTa CLI with
+stubs; install the MeTTa CLI separately to run it. `make omega-live-check`
+requires credentials and a running API/Omega stack, and checks for actual NAL
+and PLN evidence as well as a non-empty response.
 
-On a Docker-capable machine, use `make omega-image`, start the API and
+With the required credentials configured, use `make omega-image`, start the API and
 `scripts/run-omega-classroom.sh` in separate terminals, then run
 `make omega-live-check`. `make groq-tool-check` separately sends a synthetic
 strict-schema tool-call request directly to Groq; it does not test Omega's
 provider integration. In this environment that direct request received HTTP
-403 (Cloudflare code 1010), so credential validity and model compatibility
-remain unconfirmed.
+403 (Cloudflare code 1010). That direct check is separate from the successful
+end-to-end Omega request.
 
 See [backend/README.md](./backend/README.md) for channel details and
 [docs/OMEGA-TAA-NORTH-STAR.md](./docs/OMEGA-TAA-NORTH-STAR.md) for product
 scope, source references, safety boundaries, and release gates.
+
+## GitHub Actions and Codespaces
+
+The GitHub Actions workflow runs the Python tests and frontend build on pushes
+and pull requests, and builds the Omega classroom image on those events to
+validate its profile and command allowlist. It does not publish an image or
+deploy a persistent server.
+
+A Codespaces port-forwarded preview is temporary and stops when the Codespace
+stops. Add `GROQ_API_KEY`, `OMEGA_CHANNEL_TOKEN`, and `OMEGA_API_TOKEN` as
+Codespaces secrets (never as repository files or Actions logs), then use the
+local run steps above. The Omega container and API must both be running for the
+agent to answer. Use synthetic messages only; this prototype is not approved
+for real learner data or public production traffic.

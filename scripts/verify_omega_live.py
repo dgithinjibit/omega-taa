@@ -16,7 +16,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 
-def request_json(url: str, api_token: str, payload: dict[str, object] | None = None) -> dict[str, object]:
+def request_json(
+    url: str, api_token: str, payload: dict[str, object] | None = None
+) -> dict[str, object]:
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = Request(
         url,
@@ -67,27 +69,66 @@ def main() -> int:
             ],
         },
     )
-    result = request_json(
-        f"{base_url}/api/events",
-        api_token,
-        {
-            "student_id": "synthetic_learner",
-            "timestamp": "2026-11-12T12:00:00Z",
-            "text": "In one or two sentences, explain why a prediction is not permission to act.",
-            "source": "chat",
-        },
+    checks = (
+        (
+            "NAL",
+            "deduction",
+            "prediction_not_permission",
+            "prediction not_action_permission",
+            "Explain why a prediction is not permission to act. Use the approved "
+            "NAL scenario prediction_not_permission and explain its returned result.",
+        ),
+        (
+            "PLN",
+            "modus_ponens",
+            "delivery_prediction_category",
+            "DeliveryModel LearnedPrediction",
+            "Explain how the approved example classifies a model trained on "
+            "examples. Use the approved PLN scenario delivery_prediction_category "
+            "and explain its returned result.",
+        ),
     )
-    response_text = result.get("response")
-    if (
-        result.get("runtime") != "Omega/PeTTa"
-        or result.get("lesson_id") != lesson_id
-        or not isinstance(response_text, str)
-        or not response_text.strip()
-    ):
-        raise RuntimeError("The live request returned an invalid Omega response shape.")
+    for engine, rule, scenario, expected_conclusion, text in checks:
+        result = request_json(
+            f"{base_url}/api/events",
+            api_token,
+            {
+                "student_id": "synthetic_learner",
+                "timestamp": "2026-11-12T12:00:00Z",
+                "text": text,
+                "source": "chat",
+            },
+        )
+        response_text = result.get("response")
+        evidence = result.get("inference_evidence")
+        matching_evidence = (
+            [
+                item
+                for item in evidence
+                if isinstance(item, dict)
+                and item.get("engine") == engine
+                and item.get("rule") == rule
+                and isinstance(item.get("result"), str)
+                and expected_conclusion in item["result"]
+            ]
+            if isinstance(evidence, list)
+            else []
+        )
+        if (
+            result.get("runtime") != "Omega/PeTTa"
+            or result.get("lesson_id") != lesson_id
+            or not isinstance(response_text, str)
+            or not response_text.strip()
+            or not matching_evidence
+        ):
+            raise RuntimeError(
+                f"The live {engine} check did not return a valid Omega response "
+                f"and matching {scenario} inference evidence."
+            )
 
-    print("PASS: authenticated synthetic request received a non-empty Omega/PeTTa response.")
-    print(f"Response: {response_text}")
+        print(f"PASS: live {engine} inference evidence received.")
+        print(f"{engine} result: {matching_evidence[0]['result']}")
+        print(f"Response: {response_text}")
     return 0
 
 

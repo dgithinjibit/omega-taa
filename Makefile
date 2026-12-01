@@ -1,8 +1,13 @@
 PYTHON ?= .venv/bin/python
 
-OMEGA_IMAGE ?= singularitynet/omega:v0.1.21
+OMEGA_IMAGE ?= singularitynet/omega:v0.1.24
 
-.PHONY: test test-metta frontend-build omega-image groq-tool-check omega-live-check ci
+.PHONY: lint test test-metta frontend-build omega-image groq-tool-check omega-live-check ci
+
+lint:
+	$(PYTHON) -m ruff check backend tests scripts
+	$(PYTHON) -m ruff format --check backend tests scripts
+	npm run lint
 
 test:
 	$(PYTHON) -m pytest -q
@@ -22,4 +27,4 @@ groq-tool-check:
 omega-live-check:
 	$(PYTHON) scripts/verify_omega_live.py
 
-ci: test frontend-build
+ci: lint test frontend-build

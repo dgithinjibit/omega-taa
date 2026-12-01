@@ -73,6 +73,12 @@
   (== () (collapse (match &self (dynamic-skill co-tutor-check-understanding $_) FOUND)))
   False)
 !(assert-equal
+  (== () (collapse (match &self (dynamic-skill co-tutor-run-nal $_) FOUND)))
+  False)
+!(assert-equal
+  (== () (collapse (match &self (dynamic-skill co-tutor-run-pln $_) FOUND)))
+  False)
+!(assert-equal
   (== () (collapse (match &self (dynamic-skill co-tutor-respond $_) FOUND)))
   False)
 !(assert-equal
@@ -118,6 +124,12 @@
 !(assert-equal
   (co-tutor-check-understanding "outside_curriculum")
   "This claim is outside the approved lesson checks. Ask the teacher to verify it.")
+!(assert-equal
+  (co-tutor-run-nal "not_approved")
+  "No approved NAL inference scenario matched; no NAL conclusion was produced.")
+!(assert-equal
+  (co-tutor-run-pln "not_approved")
+  "No approved PLN inference scenario matched; no PLN conclusion was produced.")
 !(assert-equal
   (co-tutor-next-question)
   "A fictional delivery assistant predicts a late trip and proposes rerouting. Which part predicts, which part acts, and what should a person check?")

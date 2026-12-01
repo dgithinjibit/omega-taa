@@ -6,12 +6,18 @@ known linguistic structures and outputs only atoms from the approved schema.
 In production, this would use a quantized local LLM (e.g. Qwen 7B Q4) constrained
 by a JSON schema + rule checker. For the prototype, we use deterministic pattern matching.
 """
+
 import re
 from typing import List
 
 # Schema-valid atom types that the atomizer is allowed to produce
 ALLOWED_ATOM_TYPES = {
-    "Believes", "Reasoning", "Said", "Knows", "Misconception", "Mastery",
+    "Believes",
+    "Reasoning",
+    "Said",
+    "Knows",
+    "Misconception",
+    "Mastery",
 }
 
 # Pattern library: maps utterance patterns to MeTTa atoms
@@ -21,28 +27,28 @@ PATTERNS = [
     (
         re.compile(r"(\d+/\d+)\s+is\s+(?:bigger|greater|larger)\s+than\s+(\d+/\d+)", re.I),
         lambda m, sid: [
-            f'(Believes {sid} (Greater {m.group(1)} {m.group(2)}) :confidence 0.85)',
+            f"(Believes {sid} (Greater {m.group(1)} {m.group(2)}) :confidence 0.85)",
         ],
     ),
     # "because N is bigger than M" → Reasoning BiggerNumber
     (
         re.compile(r"because\s+(\d+)\s+is\s+bigger\s+than\s+(\d+)", re.I),
         lambda m, sid: [
-            f'(Reasoning {sid} BiggerDenominator)',
+            f"(Reasoning {sid} BiggerDenominator)",
         ],
     ),
     # "I don't get" / "I don't understand" → expresses confusion
     (
         re.compile(r"i don'?t (?:get|understand)", re.I),
         lambda m, sid: [
-            f'(Confused {sid} UnknownTopic :confidence 0.6)',
+            f"(Confused {sid} UnknownTopic :confidence 0.6)",
         ],
     ),
     # "I know X" → Knows
     (
         re.compile(r"i know\s+(.+)", re.I),
         lambda m, sid: [
-            f'(Knows {sid} {m.group(1).strip()} 0.7)',
+            f"(Knows {sid} {m.group(1).strip()} 0.7)",
         ],
     ),
 ]

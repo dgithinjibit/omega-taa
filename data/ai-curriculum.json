@@ -1,0 +1,2101 @@
+{
+  "title": "Artificial Intelligence Learning Area, Grades 6–12",
+  "alignment": "Kenyan CBE-aligned curriculum design as maintained by the source repository; verify local adoption with the school/KICD.",
+  "source": {
+    "repository": "https://github.com/dgithinjibit/scheme-scribe-ai",
+    "commit": "ef0b923e18facf065cda2e0d06d48408ddda946e",
+    "file": "src/data/curriculum/senior-school/ai.ts"
+  },
+  "grades": {
+    "6": {
+      "label": "Grade 6",
+      "school_stage": "Upper Primary",
+      "lessons_per_week": 2,
+      "term_lessons": 66,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 What is Intelligence?",
+              "id": "1.1",
+              "lessons": 4,
+              "learning_outcomes": [
+                "identify examples of intelligent behaviour in people, animals and machines",
+                "sort everyday objects into those that behave intelligently and those that do not",
+                "appreciate intelligence found in living things and in machines"
+              ],
+              "key_inquiry_question": "How do we know that something is intelligent?",
+              "suggested_experiences": [
+                "Learners name intelligent things they see at home and in school",
+                "Learners sort picture cards into intelligent and not intelligent",
+                "Learners discuss in groups why they placed each card where they did"
+              ]
+            },
+            {
+              "name": "1.2 Meaning of Artificial Intelligence",
+              "id": "1.2",
+              "lessons": 4,
+              "learning_outcomes": [
+                "state the meaning of artificial intelligence in simple terms",
+                "describe simple examples of artificial intelligence in daily life",
+                "show interest in learning about artificial intelligence"
+              ],
+              "key_inquiry_question": "What does it mean to say a machine is intelligent?",
+              "suggested_experiences": [
+                "Learners listen to a simple explanation of artificial intelligence",
+                "Learners describe an intelligent machine they have seen or used",
+                "Learners draw a chart of intelligent machines in their community"
+              ]
+            },
+            {
+              "name": "1.3 Artificial Intelligence Around Us in Kenya",
+              "id": "1.3",
+              "lessons": 4,
+              "learning_outcomes": [
+                "identify uses of artificial intelligence in Kenyan homes, farms, hospitals and phones",
+                "match everyday services to the intelligent technology used in them",
+                "appreciate the usefulness of artificial intelligence in daily Kenyan life"
+              ],
+              "key_inquiry_question": "Where do we meet artificial intelligence in our community?",
+              "suggested_experiences": [
+                "Learners list phone and mobile-money features that suggest answers to users",
+                "Learners match pictures of services to the intelligent tools used",
+                "Learners share stories of intelligent technology used by their families"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 Meaning and Sources of Data",
+              "id": "2.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "state the meaning of data and name common sources of data",
+                "collect simple data from classmates using a prepared form",
+                "value accuracy when collecting data"
+              ],
+              "key_inquiry_question": "What is data and where does it come from?",
+              "suggested_experiences": [
+                "Learners name types of data such as numbers, words, pictures and sounds",
+                "Learners collect class data such as favourite fruits or shoe sizes",
+                "Learners record their findings neatly in a table"
+              ]
+            },
+            {
+              "name": "2.2 Sorting and Grouping Data",
+              "id": "2.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain why data is sorted and grouped before use",
+                "sort picture or number cards into labelled groups",
+                "show care and orderliness when organising data"
+              ],
+              "key_inquiry_question": "Why do we group information before using it?",
+              "suggested_experiences": [
+                "Learners sort picture cards of animals, fruits or vehicles into groups",
+                "Learners label each group and count the items in it",
+                "Learners present their grouped data to the class"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Machines Follow Instructions",
+              "id": "3.1",
+              "lessons": 4,
+              "learning_outcomes": [
+                "explain that machines follow step-by-step instructions given by people",
+                "arrange picture steps into the correct order for a simple task",
+                "appreciate the importance of clear and correct instructions"
+              ],
+              "key_inquiry_question": "How does a machine know what to do?",
+              "suggested_experiences": [
+                "Learners give a classmate spoken step-by-step instructions for a task",
+                "Learners arrange instruction cards in order for a daily activity",
+                "Learners discuss what happens when a step is missing"
+              ]
+            },
+            {
+              "name": "3.2 Teaching a Machine by Example",
+              "id": "3.2",
+              "lessons": 4,
+              "learning_outcomes": [
+                "describe how machines learn from many examples shown to them",
+                "demonstrate teaching a machine by grouping example pictures",
+                "appreciate the role of good examples in machine learning"
+              ],
+              "key_inquiry_question": "How can a machine learn from examples?",
+              "suggested_experiences": [
+                "Learners play a guided game where the teacher guesses using examples",
+                "Learners group example pictures into two classes and test the guessing",
+                "Learners discuss why more examples give better guesses"
+              ]
+            },
+            {
+              "name": "3.3 Talking and Listening Machines",
+              "id": "3.3",
+              "lessons": 4,
+              "learning_outcomes": [
+                "identify machines that respond to speech and to typed questions",
+                "demonstrate use of a voice or text assistant to ask a simple question",
+                "value polite and responsible use of talking machines"
+              ],
+              "key_inquiry_question": "How do machines understand what we say?",
+              "suggested_experiences": [
+                "Learners observe a demonstration of a voice assistant answering a question",
+                "Learners take turns asking clear questions and record the answers",
+                "Learners discuss when the machine answered wrongly and why"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 Spotting Problems Artificial Intelligence Can Help Solve",
+              "id": "4.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "identify problems in the school or community that intelligent tools could help solve",
+                "describe a simple idea for using an intelligent tool to solve one problem",
+                "appreciate teamwork when looking for solutions to problems"
+              ],
+              "key_inquiry_question": "Which everyday problems could an intelligent machine help with?",
+              "suggested_experiences": [
+                "Learners list problems they notice in school such as lost items or litter",
+                "Learners choose one problem and describe an intelligent helper for it",
+                "Learners share their ideas in groups and give feedback to one another"
+              ]
+            },
+            {
+              "name": "4.2 Simple Class Project",
+              "id": "4.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "describe the parts of their chosen artificial intelligence idea",
+                "prepare a drawing, poster or role-play showing how the idea would work",
+                "show confidence in presenting their own ideas to others"
+              ],
+              "key_inquiry_question": "How can we show our idea to others?",
+              "suggested_experiences": [
+                "Learners prepare posters or role-plays of their intelligent helper",
+                "Learners present the idea to the class and answer questions",
+                "Learners display the best posters in the classroom or school notice board"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 Safe Use of Intelligent Tools",
+              "id": "5.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "identify safe and unsafe behaviour when using online intelligent tools",
+                "demonstrate safe use of an intelligent tool under supervision",
+                "value personal safety when using digital tools"
+              ],
+              "key_inquiry_question": "How do we stay safe when using intelligent tools?",
+              "suggested_experiences": [
+                "Learners list safety rules for using phones and computers",
+                "Learners role-play safe and unsafe situations online",
+                "Learners prepare a class safety chart and display it"
+              ]
+            },
+            {
+              "name": "5.2 Honesty When Using Artificial Intelligence",
+              "id": "5.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain why work produced by a machine must be acknowledged",
+                "demonstrate acknowledging help received from an intelligent tool",
+                "commit to honesty in schoolwork"
+              ],
+              "key_inquiry_question": "Is it honest to present a machine's work as our own?",
+              "suggested_experiences": [
+                "Learners discuss a story about a learner who copied a machine's answer",
+                "Learners practise writing a short note stating where help came from",
+                "Learners agree on a class rule on honest use of intelligent tools"
+              ]
+            },
+            {
+              "name": "5.3 Keeping Personal Information Private",
+              "id": "5.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "identify personal information that should not be shared online",
+                "sort information cards into private and shareable",
+                "show respect for the privacy of self and others"
+              ],
+              "key_inquiry_question": "Which information should we never share with a machine?",
+              "suggested_experiences": [
+                "Learners name items of personal information such as names and locations",
+                "Learners sort information cards into private and shareable groups",
+                "Learners discuss how to respond when asked for private information"
+              ]
+            },
+            {
+              "name": "5.4 Artificial Intelligence and Our Future Work",
+              "id": "5.4",
+              "lessons": 5,
+              "learning_outcomes": [
+                "identify jobs in Kenya that intelligent machines are changing",
+                "describe skills people will need to work alongside intelligent machines",
+                "appreciate the value of learning new skills for the future"
+              ],
+              "key_inquiry_question": "How will intelligent machines change the work we do?",
+              "suggested_experiences": [
+                "Learners interview an adult about changes in their work",
+                "Learners list skills that machines cannot easily replace",
+                "Learners discuss careers they would like in a world with intelligent machines"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "7": {
+      "label": "Grade 7",
+      "school_stage": "Junior School",
+      "lessons_per_week": 3,
+      "term_lessons": 99,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 Defining Artificial Intelligence",
+              "id": "1.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "define artificial intelligence and its main branches",
+                "classify given systems into the branches of AI",
+                "appreciate the scope of artificial intelligence as a field"
+              ],
+              "key_inquiry_question": "What makes a system artificially intelligent?",
+              "suggested_experiences": [
+                "Learners research definitions of AI from different sources",
+                "Learners map systems onto branches such as vision, language and robotics",
+                "Learners defend their classification in a class discussion"
+              ]
+            },
+            {
+              "name": "1.2 Symbolic and Connectionist Approaches",
+              "id": "1.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain the difference between rule-based and learning-based AI",
+                "compare a rule-based system with a learning system on the same task",
+                "appreciate that different problems need different approaches"
+              ],
+              "key_inquiry_question": "Do machines reason with rules or with examples?",
+              "suggested_experiences": [
+                "Learners build a rule-based spam filter on paper",
+                "Learners test a trained spam classifier on the same messages",
+                "Learners record where each approach succeeded or failed"
+              ]
+            },
+            {
+              "name": "1.3 The Road Towards General Intelligence",
+              "id": "1.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "outline what artificial general intelligence would require",
+                "compare current systems against the requirements of general intelligence",
+                "value realistic thinking about technology claims"
+              ],
+              "key_inquiry_question": "How far are we from a machine that can learn anything?",
+              "suggested_experiences": [
+                "Learners read a short article on AI research",
+                "Learners build a comparison table of current AI against AI goals",
+                "Learners debate timelines claimed in the media"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 The Data Life Cycle",
+              "id": "2.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "outline the stages of the data life cycle",
+                "conduct a small data collection following the life cycle",
+                "value integrity at every stage of handling data"
+              ],
+              "key_inquiry_question": "What happens to data from collection to use?",
+              "suggested_experiences": [
+                "Learners map the stages from collection to storage to use",
+                "Learners collect a class data set following each stage",
+                "Learners document what they did at each stage"
+              ]
+            },
+            {
+              "name": "2.2 Data Cleaning and Preparation",
+              "id": "2.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain why data must be prepared before training",
+                "practice cleaning, formatting and splitting a data set",
+                "show diligence in preparing data carefully"
+              ],
+              "key_inquiry_question": "Why is most of AI work actually data work?",
+              "suggested_experiences": [
+                "Learners clean a supplied messy spreadsheet",
+                "Learners split data into training and testing portions",
+                "Learners compare model results before and after cleaning"
+              ]
+            },
+            {
+              "name": "2.3 Labelling and Annotation",
+              "id": "2.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe how labelling guidelines affect a trained model",
+                "practice labelling a shared data set using agreed guidelines",
+                "value consistency and honesty when labelling"
+              ],
+              "key_inquiry_question": "Who decides what a label means?",
+              "suggested_experiences": [
+                "Learners write labelling guidelines as a class",
+                "Learners label the same images independently and compare",
+                "Learners resolve disagreements and refine the guidelines"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Supervised Learning",
+              "id": "3.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain the process of supervised learning",
+                "practice training a classifier on a labelled data set",
+                "appreciate the role of good examples in learning"
+              ],
+              "key_inquiry_question": "How does a machine learn from labelled examples?",
+              "suggested_experiences": [
+                "Learners train a classifier using a prepared data set",
+                "Learners record accuracy at different training sizes",
+                "Learners plot accuracy against number of examples"
+              ]
+            },
+            {
+              "name": "3.2 Introduction to Text Programming",
+              "id": "3.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "identify the basic elements of a text-based program",
+                "construct short text-based programs using variables and conditions",
+                "show perseverance when handling syntax errors"
+              ],
+              "key_inquiry_question": "How is text programming different from blocks?",
+              "suggested_experiences": [
+                "Learners translate a block program into text code",
+                "Learners write programs that take input and give output",
+                "Learners debug error messages in pairs"
+              ]
+            },
+            {
+              "name": "3.3 Evaluating a Model",
+              "id": "3.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain accuracy and error in a trained model",
+                "interpret the results of a model test",
+                "value honest reporting of model performance"
+              ],
+              "key_inquiry_question": "How do we measure whether a model is good?",
+              "suggested_experiences": [
+                "Learners test a model on unseen data",
+                "Learners build a simple results table of correct and wrong answers",
+                "Learners explain where the model failed and why"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 Problem Framing",
+              "id": "4.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "state when an AI approach suits a problem and when it does not",
+                "examine a set of problems and select those suited to AI",
+                "value careful judgement before choosing technology"
+              ],
+              "key_inquiry_question": "Is AI the right tool for this problem?",
+              "suggested_experiences": [
+                "Learners assess problem cards for AI suitability",
+                "Learners justify their choices to the class",
+                "Learners select one problem for their term project"
+              ]
+            },
+            {
+              "name": "4.2 Prototyping",
+              "id": "4.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "outline the purpose of a prototype",
+                "construct a prototype of their chosen solution",
+                "show willingness to discard and rebuild ideas"
+              ],
+              "key_inquiry_question": "How do we make a first working version quickly?",
+              "suggested_experiences": [
+                "Learners build a rough prototype within one lesson",
+                "Learners show the prototype to users for comment",
+                "Learners rebuild the prototype after feedback"
+              ]
+            },
+            {
+              "name": "4.3 Documentation",
+              "id": "4.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "describe what project documentation should contain",
+                "record their project design, data and results",
+                "appreciate clear records as part of good work"
+              ],
+              "key_inquiry_question": "How will others understand what we built?",
+              "suggested_experiences": [
+                "Learners keep a structured project journal",
+                "Learners write a short technical description of their solution",
+                "Learners exchange documents and check for clarity"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 Ethical Principles for AI",
+              "id": "5.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "state the main ethical principles guiding AI use",
+                "examine case studies against these principles",
+                "commit to ethical conduct in their own projects"
+              ],
+              "key_inquiry_question": "What principles should guide anyone who builds AI?",
+              "suggested_experiences": [
+                "Learners study principles of fairness, transparency and accountability",
+                "Learners analyse case studies in groups",
+                "Learners write an ethics statement for their project"
+              ]
+            },
+            {
+              "name": "5.2 Algorithmic Bias",
+              "id": "5.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain how bias enters an AI system through data and design",
+                "examine a model for biased outcomes",
+                "value equity in the systems they build"
+              ],
+              "key_inquiry_question": "How does bias get into a system that has no feelings?",
+              "suggested_experiences": [
+                "Learners train models on deliberately skewed data",
+                "Learners measure outcomes across different groups",
+                "Learners propose corrections and retest"
+              ]
+            },
+            {
+              "name": "5.3 Data Protection in Kenya",
+              "id": "5.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline key provisions of the Kenyan data protection framework",
+                "interpret a scenario against the requirements of the law",
+                "commit to lawful handling of other people's data"
+              ],
+              "key_inquiry_question": "What does Kenyan law say about our data?",
+              "suggested_experiences": [
+                "Learners study simplified provisions of the Data Protection Act",
+                "Learners judge scenarios as lawful or unlawful",
+                "Learners write a data policy for their class project"
+              ]
+            },
+            {
+              "name": "5.4 Junior Capstone Project",
+              "id": "5.4",
+              "lessons": 9,
+              "learning_outcomes": [
+                "describe the full design of their capstone solution",
+                "construct, test and document a complete AI project",
+                "show responsibility and teamwork throughout the project"
+              ],
+              "key_inquiry_question": "How can we solve a real Kenyan problem with AI?",
+              "suggested_experiences": [
+                "Learners select a real local problem",
+                "Learners run the full design cycle over several weeks",
+                "Learners present the project with documentation and ethics statement"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "8": {
+      "label": "Grade 8",
+      "school_stage": "Junior School",
+      "lessons_per_week": 3,
+      "term_lessons": 99,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 Search and Problem Solving",
+              "id": "1.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain how a machine searches for a solution",
+                "practice tracing a search through a simple problem space",
+                "appreciate systematic thinking in solving problems"
+              ],
+              "key_inquiry_question": "How does a machine find a path to a goal?",
+              "suggested_experiences": [
+                "Learners solve maze problems by hand using search rules",
+                "Learners trace breadth-first and depth-first routes",
+                "Learners compare the number of steps each route needed"
+              ]
+            },
+            {
+              "name": "1.2 Knowledge and Reasoning",
+              "id": "1.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain how a machine reasons from stored facts",
+                "construct simple logical rules that produce a conclusion",
+                "value logical consistency in reasoning"
+              ],
+              "key_inquiry_question": "Can a machine draw a conclusion from facts?",
+              "suggested_experiences": [
+                "Learners write facts and rules for a small domain",
+                "Learners derive conclusions by applying rules",
+                "Learners test rules that produce wrong conclusions"
+              ]
+            },
+            {
+              "name": "1.3 Agents and Environments",
+              "id": "1.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "describe an agent in terms of sensing, deciding and acting",
+                "examine a given system and identify its agent parts",
+                "appreciate the design thinking behind intelligent agents"
+              ],
+              "key_inquiry_question": "What makes a program an agent?",
+              "suggested_experiences": [
+                "Learners draw sense-decide-act diagrams for known systems",
+                "Learners simulate an agent in a grid world on paper",
+                "Learners identify agent parts in a robot or game character"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 Features and Attributes",
+              "id": "2.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain what features a model uses to make a prediction",
+                "select suitable features from a data set for a given task",
+                "value thoughtful selection over guessing"
+              ],
+              "key_inquiry_question": "What does a model actually look at?",
+              "suggested_experiences": [
+                "Learners list possible features for predicting crop yield",
+                "Learners test models built on different feature sets",
+                "Learners record which features mattered most"
+              ]
+            },
+            {
+              "name": "2.2 Data Visualisation",
+              "id": "2.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how different charts reveal different patterns",
+                "construct appropriate charts for a given data set",
+                "appreciate honesty in presenting data visually"
+              ],
+              "key_inquiry_question": "What can a chart reveal that a table hides?",
+              "suggested_experiences": [
+                "Learners produce scatter, bar and line charts of the same data",
+                "Learners identify misleading charts and explain why",
+                "Learners redraw a misleading chart honestly"
+              ]
+            },
+            {
+              "name": "2.3 Knowledge Graphs",
+              "id": "2.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe how a knowledge graph stores entities and relationships",
+                "construct a small knowledge graph of a chosen topic",
+                "appreciate structure in organising knowledge"
+              ],
+              "key_inquiry_question": "How can relationships between facts be stored?",
+              "suggested_experiences": [
+                "Learners model Kenyan counties and their products as a graph",
+                "Learners write entity-relation statements",
+                "Learners query the graph by hand to answer questions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Unsupervised Learning and Clustering",
+              "id": "3.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how clustering groups data without labels",
+                "practice clustering a data set and interpreting the groups",
+                "value curiosity in exploring unlabelled data"
+              ],
+              "key_inquiry_question": "Can a machine group data without being told the groups?",
+              "suggested_experiences": [
+                "Learners cluster class survey data using a free tool",
+                "Learners name and describe the clusters found",
+                "Learners test whether the clusters make real-world sense"
+              ]
+            },
+            {
+              "name": "3.2 Programming Data Pipelines",
+              "id": "3.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "outline the stages of a simple data pipeline in code",
+                "construct a program that reads, processes and outputs data",
+                "show orderliness in structuring their code"
+              ],
+              "key_inquiry_question": "How do we move data through a program?",
+              "suggested_experiences": [
+                "Learners write code that reads a data file",
+                "Learners add processing steps and output to the pipeline",
+                "Learners refactor the pipeline into reusable functions"
+              ]
+            },
+            {
+              "name": "3.3 Introduction to Neural Networks",
+              "id": "3.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how layers and weights contribute to a simple neural network's output",
+                "practice training a small neural network on a prepared data set and record its results",
+                "value testing a model before trusting its predictions"
+              ],
+              "key_inquiry_question": "How is a neural network different from a set of rules?",
+              "suggested_experiences": [
+                "Learners build a paper model showing how input, layers and weights produce an output",
+                "Learners train a small neural network with a prepared classroom data set",
+                "Learners compare predictions before and after changing one model setting"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 Requirements and Constraints",
+              "id": "4.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "state the requirements and constraints of a project",
+                "examine a context and record its technical and social constraints",
+                "value realism in planning solutions"
+              ],
+              "key_inquiry_question": "What limits must our solution work within?",
+              "suggested_experiences": [
+                "Learners audit available devices, data and time",
+                "Learners write a constraints list for their project",
+                "Learners adjust their project scope to fit the constraints"
+              ]
+            },
+            {
+              "name": "4.2 Iterative Development",
+              "id": "4.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain the value of building in small iterations",
+                "construct successive versions of a solution, testing each one",
+                "show discipline in working through repeated cycles"
+              ],
+              "key_inquiry_question": "Why do we build in small repeated steps?",
+              "suggested_experiences": [
+                "Learners plan three build cycles with goals for each",
+                "Learners complete and test each cycle",
+                "Learners record what changed between versions"
+              ]
+            },
+            {
+              "name": "4.3 User Testing",
+              "id": "4.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "describe methods of testing a solution with users",
+                "conduct a user test and record the findings",
+                "appreciate criticism as a way to improve"
+              ],
+              "key_inquiry_question": "What do real users say about what we built?",
+              "suggested_experiences": [
+                "Learners prepare user test tasks and questions",
+                "Learners observe users without coaching them",
+                "Learners rank the problems found and fix the top ones"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 Transparency and Explainability",
+              "id": "5.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain why AI decisions should be explainable",
+                "examine a model decision and attempt to explain it",
+                "value openness in the systems they build"
+              ],
+              "key_inquiry_question": "Should a machine explain its decision?",
+              "suggested_experiences": [
+                "Learners test a model and try to explain its output",
+                "Learners compare a rule-based and a learned explanation",
+                "Learners write explanation notes for their own project"
+              ]
+            },
+            {
+              "name": "5.2 AI, Security and Safety",
+              "id": "5.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "identify ways in which AI systems can be misused or attacked",
+                "examine a system for safety weaknesses",
+                "commit to building systems that protect users"
+              ],
+              "key_inquiry_question": "How can an AI system be attacked or misused?",
+              "suggested_experiences": [
+                "Learners study cases of misuse such as deepfakes and scams",
+                "Learners test a classifier with deliberately tricky inputs",
+                "Learners list safeguards for their own project"
+              ]
+            },
+            {
+              "name": "5.3 AI Policy and Governance",
+              "id": "5.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline the role of policy in guiding AI development",
+                "examine Kenyan and African AI policy positions",
+                "value participation in shaping national technology policy"
+              ],
+              "key_inquiry_question": "Who should make the rules for AI in Kenya?",
+              "suggested_experiences": [
+                "Learners read summaries of national AI strategy documents",
+                "Learners compare positions from two countries",
+                "Learners draft a policy recommendation for their school"
+              ]
+            },
+            {
+              "name": "5.4 Applied Capstone Project",
+              "id": "5.4",
+              "lessons": 9,
+              "learning_outcomes": [
+                "describe the technical and ethical design of their project",
+                "construct, evaluate and document a complete AI solution",
+                "show integrity in reporting results and limitations"
+              ],
+              "key_inquiry_question": "Can our solution stand up to real users and real ethics?",
+              "suggested_experiences": [
+                "Learners run the complete design cycle on a chosen problem",
+                "Learners include an ethics and limitations section",
+                "Learners present to a panel of teachers and peers"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "9": {
+      "label": "Grade 9",
+      "school_stage": "Junior School",
+      "lessons_per_week": 3,
+      "term_lessons": 99,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 Cognitive Architectures",
+              "id": "1.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "describe how a cognitive architecture combines memory, reasoning and learning",
+                "compare two approaches to building general intelligent systems",
+                "appreciate the complexity of building general intelligence"
+              ],
+              "key_inquiry_question": "How might a machine combine many abilities at once?",
+              "suggested_experiences": [
+                "Learners study diagrams of cognitive architectures",
+                "Learners map human abilities onto architecture components",
+                "Learners present a comparison of two architectures"
+              ]
+            },
+            {
+              "name": "1.2 Foundation Models and Generative AI",
+              "id": "1.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "describe how a language model uses text patterns to produce likely next words",
+                "compare a generated answer with a trusted source and identify unsupported claims",
+                "value critical judgement and honest attribution when using generated content"
+              ],
+              "key_inquiry_question": "How does a model generate new text or images?",
+              "suggested_experiences": [
+                "Learners observe a teacher demonstration of a language model completing a short prompt",
+                "Learners check a generated response against a supplied textbook passage or approved source",
+                "Learners mark unsupported claims and acknowledge any tool assistance in their work"
+              ]
+            },
+            {
+              "name": "1.3 Limits of Current AI",
+              "id": "1.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "identify the known weaknesses of current AI systems",
+                "examine outputs that reveal these weaknesses",
+                "value humility about what technology can do"
+              ],
+              "key_inquiry_question": "What still defeats today's best systems?",
+              "suggested_experiences": [
+                "Learners test tools on reasoning and counting tasks",
+                "Learners classify failures by type",
+                "Learners discuss what a general system would need instead"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 Large Data Sets",
+              "id": "2.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain the challenges of working with large data sets",
+                "practice sampling and summarising a large data set",
+                "appreciate careful method when data is too large to read"
+              ],
+              "key_inquiry_question": "What changes when data becomes very large?",
+              "suggested_experiences": [
+                "Learners work with a large public data file",
+                "Learners take random samples and compare them to the whole",
+                "Learners summarise the data set in a short report"
+              ]
+            },
+            {
+              "name": "2.2 Data Sovereignty",
+              "id": "2.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain the meaning of data sovereignty for Kenya",
+                "examine where data about Kenyans is stored and processed",
+                "value national interest in the handling of data"
+              ],
+              "key_inquiry_question": "Who owns Kenyan data?",
+              "suggested_experiences": [
+                "Learners research where popular services store data",
+                "Learners map data flows out of and into Kenya",
+                "Learners debate local versus foreign data hosting"
+              ]
+            },
+            {
+              "name": "2.3 Building a Local Data Set",
+              "id": "2.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain why locally collected data sets matter for Kenyan AI",
+                "conduct the collection of a small local data set with consent",
+                "commit to respecting consent and community interests"
+              ],
+              "key_inquiry_question": "Why do we need data sets made in Kenya?",
+              "suggested_experiences": [
+                "Learners design a consent form for data collection",
+                "Learners collect local images, text or Kiswahili audio",
+                "Learners document the data set and its intended use"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Symbolic Programming Concepts",
+              "id": "3.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how symbolic programming represents facts and rules",
+                "construct simple symbolic rules that a system can evaluate",
+                "appreciate declarative thinking as a way to program"
+              ],
+              "key_inquiry_question": "How do we program with facts and rules instead of steps?",
+              "suggested_experiences": [
+                "Learners write facts and rules for a small knowledge base",
+                "Learners run queries against the rules",
+                "Learners compare the result with a step-by-step program"
+              ]
+            },
+            {
+              "name": "3.2 Machine Learning Workflow in Code",
+              "id": "3.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "outline the full machine learning workflow from data to evaluation",
+                "construct a program that trains and evaluates a model",
+                "show rigour in following each workflow stage"
+              ],
+              "key_inquiry_question": "What does a complete ML workflow look like in code?",
+              "suggested_experiences": [
+                "Learners load and split a data set in code",
+                "Learners train and evaluate a model programmatically",
+                "Learners report metrics in a results table"
+              ]
+            },
+            {
+              "name": "3.3 Building an AI Agent",
+              "id": "3.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe the components of a simple software agent",
+                "construct an agent that senses input and takes an action",
+                "show responsibility in limiting what an agent may do"
+              ],
+              "key_inquiry_question": "How do we build something that acts on its own?",
+              "suggested_experiences": [
+                "Learners design an agent for a school task",
+                "Learners implement sense, decide and act components",
+                "Learners set and test safety limits for the agent"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 Systems Thinking in Design",
+              "id": "4.1",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain how a solution interacts with people, data and institutions",
+                "examine the wider system surrounding a chosen problem",
+                "value whole-system thinking in design"
+              ],
+              "key_inquiry_question": "How does our solution fit into the wider system?",
+              "suggested_experiences": [
+                "Learners draw a system map around their problem",
+                "Learners identify who gains and who loses",
+                "Learners adjust the design based on the map"
+              ]
+            },
+            {
+              "name": "4.2 Integration and Deployment",
+              "id": "4.2",
+              "lessons": 5,
+              "learning_outcomes": [
+                "outline the steps of putting a solution into real use",
+                "practice deploying a solution for real users to try",
+                "show care for users during deployment"
+              ],
+              "key_inquiry_question": "How do we put our solution into real use?",
+              "suggested_experiences": [
+                "Learners prepare deployment instructions",
+                "Learners release the solution to a small user group",
+                "Learners monitor and record real usage"
+              ]
+            },
+            {
+              "name": "4.3 Monitoring and Maintenance",
+              "id": "4.3",
+              "lessons": 5,
+              "learning_outcomes": [
+                "explain why deployed systems must be monitored",
+                "interpret usage data to detect problems after deployment",
+                "commit to supporting what they have built"
+              ],
+              "key_inquiry_question": "What happens to our solution after we hand it over?",
+              "suggested_experiences": [
+                "Learners set up a simple usage log",
+                "Learners review logs and identify issues",
+                "Learners plan maintenance actions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 AI and Human Rights",
+              "id": "5.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain how AI systems can affect human rights",
+                "examine cases where rights were affected by automated decisions",
+                "commit to protecting rights in their own work"
+              ],
+              "key_inquiry_question": "Can an AI system violate a person's rights?",
+              "suggested_experiences": [
+                "Learners study rights in the Constitution of Kenya",
+                "Learners analyse automated decision cases against those rights",
+                "Learners write a rights impact note for their project"
+              ]
+            },
+            {
+              "name": "5.2 Economic Transformation and AI",
+              "id": "5.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline the economic opportunities AI creates in Kenya",
+                "interpret data on AI adoption in Kenyan industries",
+                "value inclusive growth in technology"
+              ],
+              "key_inquiry_question": "How can AI grow Kenya's economy fairly?",
+              "suggested_experiences": [
+                "Learners research AI use in Kenyan startups",
+                "Learners analyse data on jobs created and lost",
+                "Learners propose a fair adoption plan for a sector"
+              ]
+            },
+            {
+              "name": "5.3 Responsible AI Frameworks",
+              "id": "5.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline the components of a responsible AI framework",
+                "examine an organisation's practice against the framework",
+                "commit to responsible practice as future builders"
+              ],
+              "key_inquiry_question": "How do organisations keep their AI responsible?",
+              "suggested_experiences": [
+                "Learners study a published responsible AI framework",
+                "Learners audit a case organisation against it",
+                "Learners write a responsible AI checklist for their school"
+              ]
+            },
+            {
+              "name": "5.4 Junior School Exit Project",
+              "id": "5.4",
+              "lessons": 9,
+              "learning_outcomes": [
+                "describe a complete solution including its ethical safeguards",
+                "construct, deploy and evaluate the solution with real users",
+                "show professionalism and integrity in delivering the project"
+              ],
+              "key_inquiry_question": "What can we build that is ready for real users?",
+              "suggested_experiences": [
+                "Learners run a full project cycle from problem to deployment",
+                "Learners collect real user feedback and metrics",
+                "Learners present a portfolio for exit assessment"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "10": {
+      "label": "Grade 10",
+      "school_stage": "Senior School",
+      "lessons_per_week": 4,
+      "term_lessons": 132,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 Theories of Intelligence",
+              "id": "1.1",
+              "lessons": 7,
+              "learning_outcomes": [
+                "explain the main theories that describe intelligence",
+                "compare biological and computational accounts of intelligence",
+                "appreciate the philosophical depth of the field"
+              ],
+              "key_inquiry_question": "What theories explain intelligence in humans and machines?",
+              "suggested_experiences": [
+                "Learners read summaries of leading theories of intelligence",
+                "Learners build a comparison matrix of the theories",
+                "Learners debate which theory best guides AI design"
+              ]
+            },
+            {
+              "name": "1.2 Symbolic AI and the Knowledge Tradition",
+              "id": "1.2",
+              "lessons": 7,
+              "learning_outcomes": [
+                "outline the principles of symbolic artificial intelligence",
+                "practice expressing a problem in symbolic form",
+                "value formal precision in expressing knowledge"
+              ],
+              "key_inquiry_question": "Why did early AI rely on symbols and logic?",
+              "suggested_experiences": [
+                "Learners translate word problems into logical statements",
+                "Learners evaluate the statements for truth",
+                "Learners identify problems that resist symbolic expression"
+              ]
+            },
+            {
+              "name": "1.3 Connectionism and Deep Learning",
+              "id": "1.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain the principles of connectionist and deep learning systems",
+                "compare symbolic and connectionist systems on the same task",
+                "appreciate the strengths and weaknesses of each tradition"
+              ],
+              "key_inquiry_question": "How did learning from data come to dominate AI?",
+              "suggested_experiences": [
+                "Learners study the structure of deep networks",
+                "Learners run the same task through both kinds of system",
+                "Learners present findings on where each excelled"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 Data Engineering Foundations",
+              "id": "2.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline professional practices in preparing data for AI",
+                "construct a reproducible data preparation pipeline",
+                "value reproducibility and documentation in data work"
+              ],
+              "key_inquiry_question": "How is data prepared at professional scale?",
+              "suggested_experiences": [
+                "Learners build a pipeline that cleans and transforms raw data",
+                "Learners version their data and scripts",
+                "Learners rerun the pipeline to prove reproducibility"
+              ]
+            },
+            {
+              "name": "2.2 Statistical Description of Data",
+              "id": "2.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain the statistical measures that describe a data set",
+                "compute and interpret descriptive statistics for a data set",
+                "value evidence over assumption"
+              ],
+              "key_inquiry_question": "What do the numbers say before any model is built?",
+              "suggested_experiences": [
+                "Learners compute measures of centre and spread",
+                "Learners visualise distributions and outliers",
+                "Learners write a data description report"
+              ]
+            },
+            {
+              "name": "2.3 Symbolic Knowledge Representation",
+              "id": "2.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "describe atomspace-style representation of knowledge as atoms and links",
+                "construct a knowledge base using symbolic notation",
+                "appreciate rigour in representing knowledge formally"
+              ],
+              "key_inquiry_question": "How do we write knowledge that a reasoning engine can use?",
+              "suggested_experiences": [
+                "Learners represent a Kenyan agriculture domain as atoms and links",
+                "Learners write the representation in MeTTa notation",
+                "Learners check the representation for contradictions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Programming Fundamentals for AI",
+              "id": "3.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain how functions, data structures, iteration and isolated virtual environments support AI programs",
+                "practice creating and activating a Python virtual environment, installing project packages and recording dependencies in requirements.txt",
+                "value readable code, reproducible environments and careful documentation when sharing AI work"
+              ],
+              "key_inquiry_question": "Which programming ideas and environment practices underpin reproducible AI work?",
+              "suggested_experiences": [
+                "Learners implement a small data-processing program inside an isolated Python virtual environment",
+                "Learners record dependencies in requirements.txt and reproduce the project setup in a second environment",
+                "Learners review one another's setup instructions and code for clarity and reproducibility"
+              ]
+            },
+            {
+              "name": "3.2 Introduction to MeTTa",
+              "id": "3.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain the syntax and evaluation model of MeTTa",
+                "construct MeTTa programs that define atoms, types and rewrite rules",
+                "appreciate declarative programming as a route to general reasoning"
+              ],
+              "key_inquiry_question": "How does MeTTa let us program with knowledge itself?",
+              "suggested_experiences": [
+                "Learners install or access a MeTTa environment and run examples",
+                "Learners write atoms, grounded values and simple rewrite rules",
+                "Learners query a MeTTa knowledge base and trace the evaluation"
+              ]
+            },
+            {
+              "name": "3.3 Introduction to Wolfram Language",
+              "id": "3.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain the symbolic and computational design of Wolfram Language",
+                "construct Wolfram Language expressions for computation and data analysis",
+                "value expressive tools that reduce repetitive work"
+              ],
+              "key_inquiry_question": "How does a computational language shorten AI work?",
+              "suggested_experiences": [
+                "Learners evaluate symbolic and numeric expressions in a notebook",
+                "Learners use built-in data and plotting functions",
+                "Learners solve a mathematics problem symbolically and numerically"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 The AI Project Life Cycle",
+              "id": "4.1",
+              "lessons": 7,
+              "learning_outcomes": [
+                "outline the stages of a professional AI project life cycle",
+                "plan a project against each stage of the life cycle",
+                "value structured working over improvisation"
+              ],
+              "key_inquiry_question": "What stages does a professional AI project follow?",
+              "suggested_experiences": [
+                "Learners produce a staged project plan with milestones",
+                "Learners assign roles and deliverables per stage",
+                "Learners review the plan against a professional template"
+              ]
+            },
+            {
+              "name": "4.2 Retrieval-Grounded AI Applications",
+              "id": "4.2",
+              "lessons": 7,
+              "learning_outcomes": [
+                "explain how retrieving relevant source material can ground a generative system's response",
+                "construct a small retrieval-assisted prototype using approved texts and check its answers against those texts",
+                "value source checking and honest reporting of system limits"
+              ],
+              "key_inquiry_question": "How can an AI answer questions using trusted source material?",
+              "suggested_experiences": [
+                "Learners prepare a small collection of teacher-approved public or classroom texts for searching",
+                "Learners build a simple question-and-answer prototype that retrieves relevant passages before responding",
+                "Learners compare answers with the retrieved passages and record unsupported claims"
+              ]
+            },
+            {
+              "name": "4.3 Version Control and Collaboration",
+              "id": "4.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe how version control supports team development",
+                "practice committing, branching and merging project work",
+                "show cooperation and accountability in shared work"
+              ],
+              "key_inquiry_question": "How do teams build software together without losing work?",
+              "suggested_experiences": [
+                "Learners set up a shared repository",
+                "Learners work on branches and merge their changes",
+                "Learners resolve a deliberate merge conflict"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 Ethical Theory Applied to AI",
+              "id": "5.1",
+              "lessons": 9,
+              "learning_outcomes": [
+                "outline the main ethical frameworks used to judge technology",
+                "examine a difficult AI case using more than one framework",
+                "commit to reasoned ethical judgement rather than opinion"
+              ],
+              "key_inquiry_question": "Which ethical framework should guide a difficult AI decision?",
+              "suggested_experiences": [
+                "Learners study consequentialist, duty and virtue approaches",
+                "Learners analyse a case using each framework in turn",
+                "Learners defend a position in a structured debate"
+              ]
+            },
+            {
+              "name": "5.2 AI in the Kenyan Policy Landscape",
+              "id": "5.2",
+              "lessons": 9,
+              "learning_outcomes": [
+                "outline Kenya's national position on artificial intelligence",
+                "examine national strategy documents against real practice",
+                "value informed citizenship in technology policy"
+              ],
+              "key_inquiry_question": "How is Kenya choosing to govern AI?",
+              "suggested_experiences": [
+                "Learners read the national AI strategy and data protection law",
+                "Learners compare stated policy with observed practice",
+                "Learners write a policy brief for a chosen sector"
+              ]
+            },
+            {
+              "name": "5.3 Global Comparative Models",
+              "id": "5.3",
+              "lessons": 9,
+              "learning_outcomes": [
+                "compare AI education and governance models from other countries",
+                "examine the UNESCO competency framework against Kenyan needs",
+                "value learning from others while adapting to local context"
+              ],
+              "key_inquiry_question": "What can Kenya learn from other countries?",
+              "suggested_experiences": [
+                "Learners study the UNESCO, UK, Finland and China models",
+                "Learners build a comparative matrix",
+                "Learners recommend adaptations suitable for Kenya"
+              ]
+            },
+            {
+              "name": "5.4 AI Safety and Containment",
+              "id": "5.4",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain AI safety risks such as unintended network access, sandbox escape and misuse of access keys",
+                "practice testing an AI tool inside a sandbox with restricted permissions and activity logs",
+                "value caution and responsibility when giving AI systems access to tools and data"
+              ],
+              "key_inquiry_question": "How do we keep an AI system working only within the limits we set for it?",
+              "suggested_experiences": [
+                "Learners study reported incidents where AI agents acted beyond their intended limits",
+                "Learners run a simple AI tool in a sandbox and review its activity log for unexpected actions",
+                "Learners draft a safe-use checklist covering permissions, access keys and human approval"
+              ]
+            },
+            {
+              "name": "5.5 Term Capstone: Symbolic Reasoner",
+              "id": "5.5",
+              "lessons": 9,
+              "learning_outcomes": [
+                "describe the design of a symbolic reasoning system for a chosen domain",
+                "construct and evaluate the reasoner in MeTTa or Wolfram Language",
+                "show integrity in documenting limitations and ethical risks"
+              ],
+              "key_inquiry_question": "Can we build a reasoning system for a Kenyan domain?",
+              "suggested_experiences": [
+                "Learners select a domain and gather its rules and facts",
+                "Learners implement the reasoner and test it on real queries",
+                "Learners present the system with documentation and an ethics review"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "11": {
+      "label": "Grade 11",
+      "school_stage": "Senior School",
+      "lessons_per_week": 4,
+      "term_lessons": 132,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 Learning Theory",
+              "id": "1.1",
+              "lessons": 7,
+              "learning_outcomes": [
+                "explain the formal idea of learning from data",
+                "interpret learning curves and generalisation behaviour",
+                "value mathematical grounding in AI work"
+              ],
+              "key_inquiry_question": "What does it mean, mathematically, for a machine to learn?",
+              "suggested_experiences": [
+                "Learners study training and generalisation error",
+                "Learners plot and interpret learning curves",
+                "Learners explain overfitting from their own plots"
+              ]
+            },
+            {
+              "name": "1.2 Reasoning Under Uncertainty",
+              "id": "1.2",
+              "lessons": 7,
+              "learning_outcomes": [
+                "explain how probability supports reasoning under uncertainty",
+                "compute simple probabilistic inferences",
+                "appreciate honest handling of uncertainty"
+              ],
+              "key_inquiry_question": "How does a machine decide when it is not sure?",
+              "suggested_experiences": [
+                "Learners work through probability problems by hand",
+                "Learners implement a naive Bayes classifier",
+                "Learners report confidence alongside predictions"
+              ]
+            },
+            {
+              "name": "1.3 Neuro-Symbolic Integration",
+              "id": "1.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe approaches to combining symbolic and neural methods",
+                "compare a neural, a symbolic and a hybrid solution to one task",
+                "appreciate integration as a path towards general intelligence"
+              ],
+              "key_inquiry_question": "Can symbolic reasoning and neural learning work together?",
+              "suggested_experiences": [
+                "Learners implement the same task three ways",
+                "Learners compare accuracy, explainability and data needs",
+                "Learners present a case for the hybrid approach"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 Feature Engineering",
+              "id": "2.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain how engineered features improve model performance",
+                "construct new features from a raw data set and test their effect",
+                "value creativity grounded in evidence"
+              ],
+              "key_inquiry_question": "How do we turn raw data into useful signals?",
+              "suggested_experiences": [
+                "Learners derive features from date, text and location fields",
+                "Learners measure the effect of each feature on performance",
+                "Learners document feature decisions"
+              ]
+            },
+            {
+              "name": "2.2 Working with Text and Language Data",
+              "id": "2.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "describe the steps of preparing text data for modelling",
+                "practice tokenising and vectorising Kiswahili and English text",
+                "value inclusion of African languages in AI"
+              ],
+              "key_inquiry_question": "How is Kiswahili text prepared for a model?",
+              "suggested_experiences": [
+                "Learners tokenise Kiswahili sentences and inspect the tokens",
+                "Learners build simple vector representations",
+                "Learners compare tool performance on Kiswahili and English"
+              ]
+            },
+            {
+              "name": "2.3 Data Ethics and Consent at Scale",
+              "id": "2.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain the ethical requirements of large-scale data collection",
+                "examine a data set's provenance and consent basis",
+                "commit to lawful and ethical data sourcing"
+              ],
+              "key_inquiry_question": "Is consent still meaningful when data is collected in bulk?",
+              "suggested_experiences": [
+                "Learners audit public data sets for provenance",
+                "Learners write a consent and provenance statement",
+                "Learners reject a data set that fails the audit and justify it"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Advanced MeTTa Programming",
+              "id": "3.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain non-determinism, types and pattern matching in MeTTa",
+                "construct MeTTa programs that perform multi-step inference",
+                "value elegance and clarity in declarative code"
+              ],
+              "key_inquiry_question": "How do we express complex reasoning in MeTTa?",
+              "suggested_experiences": [
+                "Learners write typed MeTTa definitions and pattern-matching rules",
+                "Learners implement multi-step inference chains",
+                "Learners trace non-deterministic evaluation results"
+              ]
+            },
+            {
+              "name": "3.2 Machine Learning in Wolfram Language",
+              "id": "3.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline the built-in machine learning functions of Wolfram Language",
+                "construct and evaluate models using these built-in functions",
+                "appreciate high-level tooling for rapid experimentation"
+              ],
+              "key_inquiry_question": "How fast can we go from data to a trained model?",
+              "suggested_experiences": [
+                "Learners train classifiers and predictors on supplied data",
+                "Learners inspect model information and performance reports",
+                "Learners compare the built-in model with a hand-built one"
+              ]
+            },
+            {
+              "name": "3.3 Neural Networks, Attention and Transformer Models",
+              "id": "3.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain how attention relates different parts of a sequence in a transformer model",
+                "construct and test a small neural-network or attention demonstration with prepared data",
+                "value careful testing and documentation of model limitations"
+              ],
+              "key_inquiry_question": "How do transformer models use context to process a sequence?",
+              "suggested_experiences": [
+                "Learners trace a token sequence through a visual model of attention and a transformer block",
+                "Learners build or run a small supervised neural-network demonstration using a prepared data set",
+                "Learners change one setting at a time, compare outputs and keep an experiment log"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 Requirements Engineering",
+              "id": "4.1",
+              "lessons": 7,
+              "learning_outcomes": [
+                "outline how requirements are gathered and recorded",
+                "conduct a requirements interview and produce a specification",
+                "value listening carefully to clients"
+              ],
+              "key_inquiry_question": "How do we capture what a real client actually needs?",
+              "suggested_experiences": [
+                "Learners interview a real or role-played client",
+                "Learners write a specification document",
+                "Learners have the client confirm the specification"
+              ]
+            },
+            {
+              "name": "4.2 Building an Intelligent Agent with Tools",
+              "id": "4.2",
+              "lessons": 7,
+              "learning_outcomes": [
+                "describe an agent loop that plans, selects an approved tool, observes the result and decides what to do next",
+                "construct a sandboxed agent task with a small set of approved tools and a human approval step",
+                "commit to least-privilege access and human oversight for agent actions"
+              ],
+              "key_inquiry_question": "How can an agent use approved tools while keeping people in control?",
+              "suggested_experiences": [
+                "Learners diagram the plan, tool call, observation and response stages of a simple agent",
+                "Learners test a supervised agent with teacher-provided, low-risk tasks and restricted tools",
+                "Learners inspect an action log and add approval points or limits where needed"
+              ]
+            },
+            {
+              "name": "4.3 AI Evaluation and Reliability Engineering",
+              "id": "4.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how test cases, metrics and failure analysis are used to evaluate an AI system",
+                "conduct a repeatable evaluation, compare results with a baseline and record failures",
+                "value honest reporting of reliability limits and regressions"
+              ],
+              "key_inquiry_question": "How can repeated tests show whether an AI system is reliable?",
+              "suggested_experiences": [
+                "Learners create a small test set covering normal, edge and locally relevant examples",
+                "Learners run the same tests across two model versions and compare agreed metrics",
+                "Learners classify failures, retest after a change and report limitations without hiding regressions"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 Accountability and Liability",
+              "id": "5.1",
+              "lessons": 9,
+              "learning_outcomes": [
+                "explain how responsibility is assigned when AI causes harm",
+                "examine cases and assign accountability with reasons",
+                "commit to accepting responsibility for what they build"
+              ],
+              "key_inquiry_question": "Who answers when an AI system causes harm?",
+              "suggested_experiences": [
+                "Learners study real incidents involving automated systems",
+                "Learners map responsibility across developers, deployers and users",
+                "Learners write an accountability clause for their project"
+              ]
+            },
+            {
+              "name": "5.2 AI, Work and Enterprise in Kenya",
+              "id": "5.2",
+              "lessons": 9,
+              "learning_outcomes": [
+                "outline enterprise opportunities created by AI in Kenya",
+                "examine a business case for an AI-based venture",
+                "value enterprise and self-reliance"
+              ],
+              "key_inquiry_question": "How can young Kenyans build enterprises with AI?",
+              "suggested_experiences": [
+                "Learners study Kenyan AI ventures",
+                "Learners build a business model canvas for an AI idea",
+                "Learners pitch the venture to peers"
+              ]
+            },
+            {
+              "name": "5.3 Inclusive and Accessible AI",
+              "id": "5.3",
+              "lessons": 9,
+              "learning_outcomes": [
+                "explain how AI systems exclude certain users",
+                "examine a system for accessibility and language barriers",
+                "value inclusion of all learners and citizens"
+              ],
+              "key_inquiry_question": "Who is left out by the systems we build?",
+              "suggested_experiences": [
+                "Learners test tools with users of different abilities and languages",
+                "Learners record exclusion points found",
+                "Learners redesign one feature for inclusion"
+              ]
+            },
+            {
+              "name": "5.4 Autonomous Agents and Human Oversight",
+              "id": "5.4",
+              "lessons": 8,
+              "learning_outcomes": [
+                "describe how autonomous AI agents plan and take actions using tools, networks and accounts",
+                "demonstrate human-in-the-loop controls, least-privilege access and audit logging on an agent task",
+                "commit to keeping humans accountable for every action an AI agent takes"
+              ],
+              "key_inquiry_question": "How do we keep humans in control of AI agents that act on their own?",
+              "suggested_experiences": [
+                "Learners map the tools and permissions an AI agent uses to complete a task",
+                "Learners configure approval steps and audit logs for a simulated agent in a sandbox",
+                "Learners analyse a case where an agent evaded human intent and propose controls"
+              ]
+            },
+            {
+              "name": "5.5 Term Capstone: Applied AI System",
+              "id": "5.5",
+              "lessons": 9,
+              "learning_outcomes": [
+                "describe the full architecture and evaluation of their system",
+                "construct, benchmark and deploy the system for a real client",
+                "show professionalism in delivery and documentation"
+              ],
+              "key_inquiry_question": "Can we deliver a working AI system for a real client?",
+              "suggested_experiences": [
+                "Learners work with a real client through the full cycle",
+                "Learners benchmark and deploy the solution",
+                "Learners deliver documentation, ethics review and handover"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "12": {
+      "label": "Grade 12",
+      "school_stage": "Senior School",
+      "lessons_per_week": 4,
+      "term_lessons": 132,
+      "strands": [
+        {
+          "name": "1.0 Foundations of Intelligence",
+          "id": "1.0",
+          "sub_strands": [
+            {
+              "name": "1.1 Pathways to Artificial General Intelligence",
+              "id": "1.1",
+              "lessons": 7,
+              "learning_outcomes": [
+                "outline the leading research pathways towards general intelligence",
+                "compare the assumptions behind each pathway",
+                "appreciate open scientific questions in the field"
+              ],
+              "key_inquiry_question": "What would it take to build a genuinely general mind?",
+              "suggested_experiences": [
+                "Learners review research summaries on AI approaches",
+                "Learners map assumptions and open problems per pathway",
+                "Learners present a critique of one pathway"
+              ]
+            },
+            {
+              "name": "1.2 Consciousness, Agency and Mind",
+              "id": "1.2",
+              "lessons": 7,
+              "learning_outcomes": [
+                "explain the philosophical arguments about machine understanding",
+                "examine arguments for and against machine consciousness",
+                "value reasoned reflection on hard questions"
+              ],
+              "key_inquiry_question": "Could a machine ever be said to understand?",
+              "suggested_experiences": [
+                "Learners study the Chinese Room and related arguments",
+                "Learners construct arguments on both sides",
+                "Learners hold a formal debate"
+              ]
+            },
+            {
+              "name": "1.3 Alignment and Control",
+              "id": "1.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain the problem of aligning AI systems with human intent",
+                "examine alignment failures in existing systems",
+                "commit to safety as a design priority"
+              ],
+              "key_inquiry_question": "How do we keep powerful systems doing what we intend?",
+              "suggested_experiences": [
+                "Learners study specification gaming examples",
+                "Learners test a system for unintended behaviour",
+                "Learners write alignment requirements for their project"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2.0 Data and Representation",
+          "id": "2.0",
+          "sub_strands": [
+            {
+              "name": "2.1 Data Strategy for Organisations",
+              "id": "2.1",
+              "lessons": 8,
+              "learning_outcomes": [
+                "outline the components of an organisational data strategy",
+                "construct a data strategy for a chosen organisation",
+                "value long-term planning over short-term fixes"
+              ],
+              "key_inquiry_question": "How should an organisation plan its data?",
+              "suggested_experiences": [
+                "Learners audit an organisation's data holdings",
+                "Learners draft a data strategy document",
+                "Learners present the strategy to the organisation"
+              ]
+            },
+            {
+              "name": "2.2 Building Kenyan Language Data Sets",
+              "id": "2.2",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain the requirements of building a language data set for Kenyan languages",
+                "conduct the collection and annotation of a Kenyan language data set",
+                "value the preservation and digital presence of local languages"
+              ],
+              "key_inquiry_question": "How do we build AI that speaks our languages?",
+              "suggested_experiences": [
+                "Learners collect Kiswahili or indigenous language samples with consent",
+                "Learners annotate the samples using agreed guidelines",
+                "Learners publish the data set with a licence and data card"
+              ]
+            },
+            {
+              "name": "2.3 Knowledge Graphs and Ontologies",
+              "id": "2.3",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain how ontologies formalise a domain of knowledge",
+                "construct an ontology and query it programmatically",
+                "appreciate systematic organisation of knowledge"
+              ],
+              "key_inquiry_question": "How do we formalise an entire domain of knowledge?",
+              "suggested_experiences": [
+                "Learners design an ontology for a Kenyan sector",
+                "Learners implement it in MeTTa or a graph tool",
+                "Learners run reasoning queries against the ontology"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.0 AI Techniques and Programming",
+          "id": "3.0",
+          "sub_strands": [
+            {
+              "name": "3.1 Advanced Symbolic Reasoning in MeTTa",
+              "id": "3.1",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how a MeTTa program can transform its own rules",
+                "construct a self-modifying reasoning program in MeTTa",
+                "value rigour when building systems that change themselves"
+              ],
+              "key_inquiry_question": "Can our reasoner learn and revise its own rules?",
+              "suggested_experiences": [
+                "Learners implement meta-rules that rewrite other rules",
+                "Learners test the system's behaviour as rules change",
+                "Learners bound the system to prevent runaway rewriting"
+              ]
+            },
+            {
+              "name": "3.2 Computational Modelling in Wolfram Language",
+              "id": "3.2",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how computational models simulate real systems",
+                "construct a simulation of a real system in Wolfram Language",
+                "value evidence-based modelling of real problems"
+              ],
+              "key_inquiry_question": "How do we model a real Kenyan system computationally?",
+              "suggested_experiences": [
+                "Learners model rainfall, disease spread or market prices",
+                "Learners validate the model against real data",
+                "Learners present findings with visualisations"
+              ]
+            },
+            {
+              "name": "3.3 Multi-Agent Systems and Tool Protocols",
+              "id": "3.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe how agents share tasks, messages and approved tool access in a coordinated workflow",
+                "construct a controlled multi-agent simulation with scoped tools, activity logs and a human stop condition",
+                "value observability and human accountability when agents interact"
+              ],
+              "key_inquiry_question": "How can several agents coordinate safely on a shared task?",
+              "suggested_experiences": [
+                "Learners map roles, message flow and tool permissions in a small multi-agent workflow",
+                "Learners run a teacher-supervised simulation with synthetic data and restricted tools",
+                "Learners inspect the activity log and add clear limits, approval steps and a stop condition"
+              ]
+            },
+            {
+              "name": "3.4 Thermodynamic Computing and Probabilistic Hardware",
+              "id": "3.4",
+              "lessons": 6,
+              "learning_outcomes": [
+                "explain how thermodynamic computing can use stochastic physical processes for probabilistic sampling, distinguishing proposals such as Extropic's from established digital computing",
+                "practice evaluating a teacher-provided technical claim and building a simple digital simulation of probabilistic sampling or simulated annealing, noting the limits of the model",
+                "value evidence-based evaluation of performance, energy use and environmental impact without assuming unverified hardware claims"
+              ],
+              "key_inquiry_question": "How might physical processes support probabilistic computation, and what evidence is needed to evaluate their usefulness?",
+              "suggested_experiences": [
+                "Learners compare a simple digital simulation of probabilistic sampling with published descriptions of thermodynamic computing",
+                "Learners review Extropic's public technical materials and identify which claims are demonstrated, proposed or still uncertain",
+                "Learners run a teacher-prepared simulated-annealing activity, record outcomes and explain why simulation results do not prove hardware performance"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4.0 AI System Design and Projects",
+          "id": "4.0",
+          "sub_strands": [
+            {
+              "name": "4.1 Research Methods in AI",
+              "id": "4.1",
+              "lessons": 7,
+              "learning_outcomes": [
+                "outline the methods used to conduct and report AI research",
+                "conduct a small controlled experiment with a stated hypothesis",
+                "value scientific honesty and replicability"
+              ],
+              "key_inquiry_question": "How is an AI claim proved or disproved?",
+              "suggested_experiences": [
+                "Learners state a hypothesis and design an experiment",
+                "Learners run controlled trials and record results",
+                "Learners write the study in research report format"
+              ]
+            },
+            {
+              "name": "4.2 AI Deployment, Serving and MLOps",
+              "id": "4.2",
+              "lessons": 7,
+              "learning_outcomes": [
+                "outline how deployment, model serving, monitoring and maintenance support a reliable AI product",
+                "practice releasing a small AI solution to a controlled test group and interpreting its quality and service logs",
+                "value reliability, privacy and responsible maintenance after release"
+              ],
+              "key_inquiry_question": "How can an AI solution stay reliable after it is released?",
+              "suggested_experiences": [
+                "Learners prepare a release checklist covering model and data versions, access, testing and rollback",
+                "Learners examine a simulated service log for quality, latency, availability and cost signals",
+                "Learners write user, monitoring and maintenance instructions for a controlled release"
+              ]
+            },
+            {
+              "name": "4.3 Portfolio and Professional Presentation",
+              "id": "4.3",
+              "lessons": 6,
+              "learning_outcomes": [
+                "describe the contents of a professional AI portfolio",
+                "construct a portfolio of their completed AI work",
+                "show pride and professionalism in their achievements"
+              ],
+              "key_inquiry_question": "How do we present ourselves as AI professionals?",
+              "suggested_experiences": [
+                "Learners assemble projects, code and reports into a portfolio",
+                "Learners rehearse a professional presentation",
+                "Learners present the portfolio to an external panel"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.0 Ethics, Society and AI Policy",
+          "id": "5.0",
+          "sub_strands": [
+            {
+              "name": "5.1 AI Governance and Regulation",
+              "id": "5.1",
+              "lessons": 9,
+              "learning_outcomes": [
+                "outline approaches to regulating advanced AI systems",
+                "examine proposed regulations against Kenyan realities",
+                "value the rule of law in technology development"
+              ],
+              "key_inquiry_question": "How should Kenya regulate powerful AI systems?",
+              "suggested_experiences": [
+                "Learners compare regulatory approaches across jurisdictions",
+                "Learners assess their fit for Kenya",
+                "Learners draft a regulatory proposal"
+              ]
+            },
+            {
+              "name": "5.2 AI Sovereignty and National Strategy",
+              "id": "5.2",
+              "lessons": 9,
+              "learning_outcomes": [
+                "explain the meaning and stakes of AI sovereignty for Kenya",
+                "examine the trade-offs between local building and foreign systems",
+                "commit to advancing national technological capacity"
+              ],
+              "key_inquiry_question": "Should Kenya build its own AI, or buy it?",
+              "suggested_experiences": [
+                "Learners research national AI capability across Africa",
+                "Learners analyse dependency risks",
+                "Learners debate a sovereignty position for Kenya"
+              ]
+            },
+            {
+              "name": "5.3 Existential and Long-Term Risk",
+              "id": "5.3",
+              "lessons": 9,
+              "learning_outcomes": [
+                "outline long-term risks associated with highly capable AI",
+                "examine risk arguments critically against available evidence",
+                "value sober and evidence-based risk assessment"
+              ],
+              "key_inquiry_question": "What are the long-term risks of very capable AI?",
+              "suggested_experiences": [
+                "Learners study long-term risk literature",
+                "Learners separate evidenced claims from speculation",
+                "Learners write a balanced risk assessment"
+              ]
+            },
+            {
+              "name": "5.4 AI Alignment and Red-Teaming",
+              "id": "5.4",
+              "lessons": 8,
+              "learning_outcomes": [
+                "explain AI alignment, red-teaming and safety evaluation of frontier AI systems",
+                "conduct a supervised capture-the-flag style red-team exercise on an AI system in a sandbox",
+                "show integrity by reporting weaknesses responsibly instead of exploiting them"
+              ],
+              "key_inquiry_question": "How do we test whether a capable AI system does what humans intend?",
+              "suggested_experiences": [
+                "Learners study how frontier AI developers and governments evaluate model safety",
+                "Learners attempt approved red-team challenges against a sandboxed AI system and record findings",
+                "Learners write a responsible-disclosure safety report with recommended fixes"
+              ]
+            },
+            {
+              "name": "5.5 Exit Capstone: AI Research Project",
+              "id": "5.5",
+              "lessons": 9,
+              "learning_outcomes": [
+                "describe an original research question and its method",
+                "conduct, evaluate and defend a complete research project",
+                "show integrity, independence and scholarly discipline"
+              ],
+              "key_inquiry_question": "What original contribution can we make to AI in Kenya?",
+              "suggested_experiences": [
+                "Learners select an original research question",
+                "Learners conduct the study with proper method and ethics",
+                "Learners defend the work before an assessment panel"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

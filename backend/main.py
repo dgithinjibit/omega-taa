@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket,
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from backend.ai_curriculum import UnknownCurriculumStep
 from backend.omega_gateway import (
     Event,
     LessonConfig,
@@ -20,10 +21,12 @@ from backend.omega_gateway import (
     OmegaProtocolError,
     OmegaReplyTimeout,
     PauseRequest,
+    TutorTurn,
     UnknownStudent,
 )
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+
 
 async def require_api_token(
     request: Request,
@@ -124,14 +127,16 @@ def create_app(
         _: None = Depends(require_api_token),
     ) -> LessonConfig:
         omega: OmegaGateway = application.state.omega
-        omega.start_lesson(config)
-        return config
+        try:
+            return omega.start_lesson(config)
+        except UnknownCurriculumStep as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
 
-    @application.post("/api/events")
+    @application.post("/api/events", response_model=TutorTurn)
     async def tutor(
         event: Event,
         _: None = Depends(require_api_token),
-    ) -> dict[str, str]:
+    ) -> TutorTurn:
         omega: OmegaGateway = application.state.omega
         if omega.lesson is None:
             raise HTTPException(
@@ -150,12 +155,12 @@ def create_app(
             raise HTTPException(status_code=504, detail=str(error)) from error
         except OmegaProtocolError as error:
             raise HTTPException(status_code=502, detail=str(error)) from error
-        return turn.model_dump(mode="json")
+        return turn
 
     @application.get("/api/feed")
     async def feed(
         _: None = Depends(require_api_token),
-    ) -> list[dict[str, str]]:
+    ) -> list[dict[str, object]]:
         omega: OmegaGateway = application.state.omega
         return [turn.model_dump(mode="json") for turn in omega.feed]
 

@@ -106,8 +106,8 @@ export const principles = [
 export const architectureLayers = [
   { name: 'Input', tech: 'Synthetic text · HTTP classroom adapter', description: 'The demo sends one synthetic lesson event through a typed API to the live Omega runtime. Jitsi, audio capture, and speech recognition are not connected.', color: 'accent' },
   { name: 'Agent runtime', tech: 'Omega / PeTTa · LLM tool loop', description: 'Omega owns the agent loop and uses its configured provider. In this profile the generic OpenAI client targets Groq Cloud; no OpenAI API key is used.', color: 'brand' },
-  { name: 'Co-tutor skills', tech: 'Restricted MeTTa plugin', description: 'The classroom profile exposes only fixed AI-literacy explanations, hints, practice checks, curriculum checks, a follow-up question, and a response tool.', color: 'accent' },
-  { name: 'Classroom boundary', tech: 'Authenticated, request-correlated WebSocket', description: 'The Python service validates lesson roster and pause state, transports requests and responses, and does not atomize, infer, or tutor.', color: 'brand' },
+  { name: 'Co-tutor skills', tech: 'Restricted MeTTa + bounded NAL/PLN', description: 'Omega exposes fixed curriculum skills and two bounded proof cases. Actual engine premises and results are returned separately; no arbitrary MeTTa tool is exposed.', color: 'accent' },
+  { name: 'Classroom boundary', tech: 'Authenticated, request-correlated WebSocket', description: 'The Python service validates lesson roster and pause state, transports replies and runtime-reported inference evidence, and does not atomize learner text or infer learner traits.', color: 'brand' },
   { name: 'Data handling', tech: 'Synthetic-only development profile', description: 'Omega may retain conversation history according to its runtime configuration. Review and disable or bound that behavior before using learner data.', color: 'accent' },
 ];
 
