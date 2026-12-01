@@ -3,7 +3,7 @@ import { layerColors, layerIcons } from '../data.js';
 import aiCurriculum from '../../data/ai-curriculum.json';
 
 const DEMO_STUDENT_ID = 'demo_learner';
-const PIPELINE = ['Omega / PeTTa', 'MeTTa co-tutor skills', 'Groq via Omega'];
+const PIPELINE = ['Hyperon AtomSpace', 'MeTTa policy', 'Groq grounding'];
 const DEFAULT_GRADE = '6';
 const KSA_LABELS = ['Knowledge', 'Skill', 'Attitude'];
 const gradeOptions = Object.keys(aiCurriculum.grades);
@@ -14,6 +14,8 @@ const DEFAULT_STATEMENT = gradeSteps(DEFAULT_GRADE)[0].key_inquiry_question;
 
 let selectedGrade = DEFAULT_GRADE;
 let selectedStepIndex = 0;
+let activeLessonKey = null;
+let sessionTransition = Promise.resolve();
 const teacherObservedOutcomes = new Set();
 
 export function renderInferenceDemo() {
@@ -22,26 +24,26 @@ export function renderInferenceDemo() {
       <div class="absolute top-1/3 left-1/4 w-[400px] h-[300px] bg-brand-500/5 rounded-full blur-[120px] pointer-events-none"></div>
       <div class="max-w-7xl mx-auto px-5 sm:px-8 relative">
         <div class="max-w-3xl">
-          <div class="text-xs font-mono uppercase tracking-widest text-brand-400/80 mb-3">Omega / PeTTa co-tutor · live runtime required</div>
+          <div class="text-xs font-mono uppercase tracking-widest text-brand-400/80 mb-3">OpenCog Hyperon / MeTTa Education Unit</div>
           <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink-100">Talk to the AI-literacy co-tutor</h2>
           <p class="mt-4 text-ink-400 leading-relaxed">
-            Submit a synthetic learner message to Omega. For supported lesson
-            claims, Omega can run a bounded NAL or PLN inference; the teacher
-            trace shows the actual premises and engine result, or says when no
-            formal inference ran.
+            Submit synthetic turns to the fixed MeTTa question → hint →
+            explanation policy. Python calls Groq only to ground that
+            preselected teaching intent; the trace shows the Atomese intent,
+            rendered GroundedLink, and episodic STI/LTI fields.
             <span id="backend-status" class="inline-flex items-center gap-1.5 ml-1 text-brand-400/70" role="status" aria-live="polite"></span>
           </p>
         </div>
         <div class="mt-8 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-100/90">
           Demo only: use synthetic, non-identifying text. Submitting sends the text
-          to the connected Omega runtime and its configured model provider (Groq
-          in this setup). Use synthetic, non-identifying text only. Omega's own
-          conversation-history behavior must be reviewed before any real learner data is used.
+          to the Hyperon AtomSpace and Groq. Synthetic text, responses, and
+          episodic atoms stay in the active in-memory session and are cleared
+          when the session ends. Do not use real learner data.
         </div>
         <div class="mt-6 max-w-xl">
           <p class="text-xs text-ink-500">
             The local Vite proxy authenticates API requests using the server-side
-            <code>OMEGA_API_TOKEN</code>. No token entry is needed in the browser.
+            <code>EDUCATION_API_TOKEN</code>. No token entry is needed in the browser.
           </p>
         </div>
         <section id="curriculum-browser" class="mt-8 rounded-2xl border border-ink-800/60 bg-ink-900/40 p-5 sm:p-6" aria-labelledby="curriculum-title">
@@ -94,11 +96,11 @@ export function renderInferenceDemo() {
             <div class="mt-5 flex flex-wrap items-center gap-3">
               <button id="play-btn" class="inline-flex items-center gap-2 text-sm font-medium bg-brand-400 hover:bg-brand-300 disabled:opacity-50 disabled:cursor-wait text-ink-950 px-4 py-2.5 rounded-lg transition-colors">
                 ${icon('play', 16)}
-                <span id="play-label">Ask Omega</span>
+                <span id="play-label">Ask the co-tutor</span>
               </button>
               <button id="reset-btn" class="inline-flex items-center gap-2 text-sm text-ink-400 hover:text-ink-200 border border-ink-700 hover:border-ink-600 px-3 py-2.5 rounded-lg transition-colors">
                 ${icon('rotateCcw', 16)}
-                Clear result
+                End session & clear
               </button>
               <span id="request-status" class="text-xs text-ink-500" role="status" aria-live="polite"></span>
             </div>
@@ -107,16 +109,16 @@ export function renderInferenceDemo() {
                 ${icon('play', 24, 'text-ink-500')}
               </div>
               <p class="text-sm text-ink-500 max-w-md">
-                Send a synthetic question or statement to the live Omega runtime
-                and see the response plus any NAL/PLN evidence it actually reports.
+                Send synthetic turns and inspect the MeTTa intent, GroundedLink,
+                and session-local episodic record.
               </p>
             </div>
             <div id="trace-steps" class="hidden flex-col gap-1 mt-8"></div>
           </div>
           <div class="flex flex-col gap-4">
             <div class="bg-ink-900/40 border border-ink-800/60 rounded-2xl p-6">
-              <h3 class="text-xs font-mono uppercase tracking-widest text-ink-500 mb-2">Configured route</h3>
-              <p class="text-xs text-ink-600 mb-4">Route summary, not per-stage execution telemetry.</p>
+              <h3 class="text-xs font-mono uppercase tracking-widest text-ink-500 mb-2">MVP route</h3>
+              <p class="text-xs text-ink-600 mb-4">Fixed runtime order; MeTTa selects and Groq grounds.</p>
               <div id="pipeline-progress" class="flex flex-col gap-3">
                 ${PIPELINE.map((layer, index) => `
                   <div class="flex items-center gap-3" data-step="${index}">
@@ -129,10 +131,10 @@ export function renderInferenceDemo() {
               </div>
             </div>
             <div id="approval-panel" class="bg-ink-900/40 border border-ink-800/60 rounded-2xl p-6 transition-all duration-300">
-              <h3 class="text-xs font-mono uppercase tracking-widest text-ink-500 mb-3">Omega response</h3>
+              <h3 class="text-xs font-mono uppercase tracking-widest text-ink-500 mb-3">Grounded response</h3>
               <div id="approval-content">
                 <p class="text-xs text-ink-600 leading-relaxed">
-                  Omega's answer appears here when the runtime is connected.
+                  The learner-facing response appears here after MeTTa selects a teaching move.
                 </p>
               </div>
             </div>
@@ -297,10 +299,14 @@ function traceCard(step, isLast) {
 function setBackendStatus(connected) {
   const element = document.getElementById('backend-status');
   if (!element) return;
-  element.textContent = connected ? '· Omega runtime connected' : '· Omega runtime unavailable';
-  element.className = connected
-    ? 'inline-flex items-center gap-1.5 ml-1 text-brand-400/70'
-    : 'inline-flex items-center gap-1.5 ml-1 text-rose-300';
+  element.textContent = connected === true
+    ? '· Education Unit responded'
+    : connected === false
+      ? '· Education Unit request failed'
+      : '· Service status not checked';
+  element.className = connected === false
+    ? 'inline-flex items-center gap-1.5 ml-1 text-rose-300'
+    : 'inline-flex items-center gap-1.5 ml-1 text-brand-400/70';
 }
 
 function setRequestStatus(message, isError = false) {
@@ -336,7 +342,15 @@ function setBusy(busy) {
   const button = document.getElementById('play-btn');
   const label = document.getElementById('play-label');
   if (button) button.disabled = busy;
-  if (label) label.textContent = busy ? 'Waiting for Omega…' : 'Ask Omega';
+  if (label) label.textContent = busy ? 'Grounding response…' : 'Ask the co-tutor';
+  ['curriculum-grade', 'curriculum-step', 'reset-btn'].forEach((id) => {
+    const control = document.getElementById(id);
+    if (control) control.disabled = busy;
+  });
+  const previous = document.getElementById('curriculum-previous');
+  const next = document.getElementById('curriculum-next');
+  if (previous) previous.disabled = busy || selectedStepIndex === 0;
+  if (next) next.disabled = busy || selectedStepIndex === gradeSteps(selectedGrade).length - 1;
 }
 
 function renderPipeline(completedSteps) {
@@ -362,32 +376,38 @@ function renderPipeline(completedSteps) {
 }
 
 function renderAnalysis(result) {
-  const evidence = Array.isArray(result.inference_evidence)
-    ? result.inference_evidence
-    : [];
-  const steps = evidence.map((item) => ({
-    layer: 'Reasoning',
-    label: `${item.engine} · ${item.rule}`,
-    content: `Premises:\n${item.premises.join('\n')}\n\nEngine result:\n${item.result}`,
-    detail: 'Reported by the bounded MeTTa skill after invoking this Omega reasoning engine. These premises are curriculum examples, not evidence about a learner.',
-    confidence: null,
-  }));
-  if (evidence.length === 0) {
-    steps.push({
+  const intent = result.intent;
+  const groundedLink = result.grounded_link;
+  const steps = [
+    {
       layer: 'Reasoning',
-      label: 'No NAL/PLN inference recorded',
-      content: 'No formal engine evidence was reported for this turn.',
-      detail: 'Omega still returned a response, but this turn has no recorded NAL/PLN result. Do not treat the response as a formal proof.',
+      label: `MeTTa selected ${intent.move}`,
+      content: `Turn: ${intent.turn}\nCurriculum step: ${intent.curriculum_step_id}`,
+      detail: 'The fixed MeTTa policy selects question on turn 1, hint on turn 2, and explain on turn 3 and later. The model does not choose the teaching move.',
       confidence: null,
-    });
-  }
-  steps.push({
-    layer: 'Omega / PeTTa',
-    label: 'Learner-facing response from Omega',
-    content: result.response,
-    detail: 'The response is separate from the formal evidence above; it may include model-generated language.',
-    confidence: null,
-  });
+    },
+    {
+      layer: 'Action',
+      label: 'GroundedLink returned to AtomSpace',
+      content: groundedLink.atomese,
+      detail: 'Python supplied the selected intent and synthetic learner input to Groq as a grounding function. The returned text is attached to the intent as a GroundedLink.',
+      confidence: null,
+    },
+    {
+      layer: 'Audit',
+      label: 'Session-local episode',
+      content: result.episode.atomese,
+      detail: 'STI and LTI are explicit Atomese metadata links, not Classic AtomSpace attention values. Episodes are in memory and cleared when this lesson session ends.',
+      confidence: null,
+    },
+    {
+      layer: 'Action',
+      label: 'Learner-facing response',
+      content: result.response,
+      detail: 'This is model-grounded text, not a proof or a mastery judgment.',
+      confidence: null,
+    },
+  ];
 
   const container = document.getElementById('trace-steps');
   const empty = document.getElementById('trace-empty');
@@ -400,14 +420,48 @@ function renderAnalysis(result) {
   renderPipeline(PIPELINE.length);
   const content = document.getElementById('approval-content');
   if (content) {
-    const inferenceSummary = evidence.length
-      ? `${evidence.length} formal inference result${evidence.length === 1 ? '' : 's'} recorded.`
-      : 'No formal inference result recorded for this turn.';
     content.innerHTML = `
       <p class="text-sm text-ink-200 whitespace-pre-wrap">${escapeHtml(result.response)}</p>
-      <p class="mt-3 text-xs text-ink-500">${inferenceSummary}</p>
+      <p class="mt-3 text-xs text-ink-500">MeTTa move: ${escapeHtml(intent.move)} · turn ${intent.turn}</p>
     `;
   }
+}
+
+async function ensureActiveLesson(curriculumStep) {
+  await sessionTransition;
+  const lessonKey = `${selectedGrade}:${curriculumStep.id}`;
+  if (activeLessonKey === lessonKey) return;
+
+  if (activeLessonKey) {
+    await requestJson('/api/end-session', { method: 'POST' });
+  }
+  activeLessonKey = null;
+  await requestJson('/api/lesson', {
+    method: 'POST',
+    body: JSON.stringify({
+      lesson_id: `demo_${Date.now()}`,
+      student_ids: [DEMO_STUDENT_ID],
+      course: `AI Literacy - Grade ${selectedGrade}`,
+      lesson: curriculumStep.name,
+      learning_objectives: curriculumStep.learning_outcomes,
+      grade_level: Number(selectedGrade),
+      curriculum_step_id: curriculumStep.id,
+    }),
+  });
+  activeLessonKey = lessonKey;
+}
+
+async function endDemoSession() {
+  if (!activeLessonKey) return;
+  activeLessonKey = null;
+  await requestJson('/api/end-session', { method: 'POST' });
+}
+
+function scheduleSessionEnd() {
+  sessionTransition = sessionTransition
+    .then(() => endDemoSession())
+    .catch((error) => setRequestStatus(error.message, true));
+  return sessionTransition;
 }
 
 async function runTrace() {
@@ -421,21 +475,10 @@ async function runTrace() {
 
   resetResult();
   setBusy(true);
-  setRequestStatus('Starting a synthetic lesson…');
+  setRequestStatus('Preparing a synthetic lesson turn…');
   try {
-    await requestJson('/api/lesson', {
-      method: 'POST',
-      body: JSON.stringify({
-        lesson_id: `demo_${Date.now()}`,
-        student_ids: [DEMO_STUDENT_ID],
-        course: `AI Literacy - Grade ${selectedGrade}`,
-        lesson: curriculumStep.name,
-        learning_objectives: curriculumStep.learning_outcomes,
-        grade_level: Number(selectedGrade),
-        curriculum_step_id: curriculumStep.id,
-      }),
-    });
-    setRequestStatus('Waiting for the connected Omega / PeTTa runtime…');
+    await ensureActiveLesson(curriculumStep);
+    setRequestStatus('MeTTa selected the teaching move; Groq is grounding it…');
     const result = await requestJson('/api/events', {
       method: 'POST',
       body: JSON.stringify({
@@ -447,16 +490,9 @@ async function runTrace() {
     });
     renderAnalysis(result);
     setBackendStatus(true);
-    const inferenceCount = Array.isArray(result.inference_evidence)
-      ? result.inference_evidence.length
-      : 0;
-    setRequestStatus(
-      inferenceCount
-        ? `Omega replied; ${inferenceCount} NAL/PLN result${inferenceCount === 1 ? '' : 's'} recorded.`
-        : 'Omega replied; no NAL/PLN inference was recorded for this turn.',
-    );
+    setRequestStatus(`MeTTa selected ${result.intent.move}; the grounded response and episode are recorded.`);
   } catch (error) {
-    setBackendStatus(false);
+    setBackendStatus(null);
     setRequestStatus(error.message, true);
   } finally {
     setBusy(false);
@@ -475,40 +511,48 @@ function resetResult() {
   renderPipeline(0);
   const content = document.getElementById('approval-content');
   if (content) {
-    content.innerHTML = '<p class="text-xs text-ink-600 leading-relaxed">Omega’s answer appears here when the runtime is connected.</p>';
+    content.innerHTML = '<p class="text-xs text-ink-600 leading-relaxed">The response appears here after MeTTa selects a teaching move.</p>';
   }
 }
 
 export function initInferenceDemo() {
   document.getElementById('play-btn')?.addEventListener('click', runTrace);
+  const restartSessionForSelection = () => {
+    scheduleSessionEnd();
+  };
   document.getElementById('curriculum-grade')?.addEventListener('change', (event) => {
+    restartSessionForSelection();
     selectedGrade = event.currentTarget.value;
     selectedStepIndex = 0;
     renderCurriculumStep();
   });
   document.getElementById('curriculum-step')?.addEventListener('change', (event) => {
+    restartSessionForSelection();
     const steps = gradeSteps(selectedGrade);
     selectedStepIndex = steps.findIndex((step) => step.id === event.currentTarget.value);
     if (selectedStepIndex >= 0) renderCurriculumStep();
   });
   document.getElementById('curriculum-previous')?.addEventListener('click', () => {
     if (selectedStepIndex > 0) {
+      restartSessionForSelection();
       selectedStepIndex -= 1;
       renderCurriculumStep();
     }
   });
   document.getElementById('curriculum-next')?.addEventListener('click', () => {
     if (selectedStepIndex < gradeSteps(selectedGrade).length - 1) {
+      restartSessionForSelection();
       selectedStepIndex += 1;
       renderCurriculumStep();
     }
   });
   document.getElementById('reset-btn')?.addEventListener('click', () => {
+    scheduleSessionEnd();
     resetResult();
     setRequestStatus('');
   });
 
   renderCurriculumStep();
   setBackendStatus(false);
-  setRequestStatus('Ask Omega to guide the selected curriculum step.');
+  setRequestStatus('Ask the co-tutor to begin the selected curriculum step.');
 }

@@ -1,4 +1,4 @@
-"""HTTP adapter for the Omega/PeTTa classroom co-tutor."""
+"""HTTP API for the OpenCog Hyperon/MeTTa classroom Education Unit."""
 
 from __future__ import annotations
 
@@ -7,22 +7,23 @@ import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.ai_curriculum import UnknownCurriculumStep
-from backend.omega_gateway import (
+from backend.open_cog_education import (
+    EducationUnit,
     Event,
+    Grounder,
+    GroundingError,
     LessonConfig,
-    OmegaGateway,
-    OmegaNotConnected,
-    OmegaPaused,
-    OmegaProtocolError,
-    OmegaReplyTimeout,
+    NoActiveLesson,
     PauseRequest,
-    TutorTurn,
+    PolicyExecutionError,
+    UnitPaused,
     UnknownStudent,
+    ground_intent_with_groq,
 )
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
@@ -36,7 +37,7 @@ async def require_api_token(
     if not expected_token:
         raise HTTPException(
             status_code=503,
-            detail="OMEGA_API_TOKEN is not configured.",
+            detail="EDUCATION_API_TOKEN is not configured.",
         )
     scheme, separator, supplied_token = (authorization or "").partition(" ")
     if (
@@ -53,27 +54,26 @@ async def require_api_token(
 
 def create_app(
     *,
-    channel_token: str | None = None,
     api_token: str | None = None,
-    reply_timeout_seconds: float | None = None,
     cors_origins: tuple[str, ...] | None = None,
     allowed_hosts: tuple[str, ...] | None = None,
+    grounder: Grounder | None = None,
 ) -> FastAPI:
     application = FastAPI(
-        title="OMEGA Classroom Co-Tutor",
-        version="0.3.0",
-        description="Classroom transport to the Omega/PeTTa agent runtime.",
+        title="Codey Education Unit",
+        version="0.4.0",
+        description="A teacher-controlled OpenCog Hyperon/MeTTa education runtime.",
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
     )
     configured_api_token = (
-        api_token if api_token is not None else os.getenv("OMEGA_API_TOKEN", "")
+        api_token if api_token is not None else os.getenv("EDUCATION_API_TOKEN", "")
     ).strip()
     origins = cors_origins or tuple(
         origin.strip()
         for origin in os.getenv(
-            "OMEGA_CORS_ORIGINS",
+            "EDUCATION_CORS_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173",
         ).split(",")
         if origin.strip()
@@ -81,21 +81,18 @@ def create_app(
     hosts = allowed_hosts or tuple(
         host.strip()
         for host in os.getenv(
-            "OMEGA_ALLOWED_HOSTS",
+            "EDUCATION_ALLOWED_HOSTS",
             "localhost,127.0.0.1,host.docker.internal,testserver",
         ).split(",")
         if host.strip()
     )
     if "*" in origins:
-        raise ValueError("OMEGA_CORS_ORIGINS must not contain a wildcard.")
+        raise ValueError("EDUCATION_CORS_ORIGINS must not contain a wildcard.")
     if not hosts:
-        raise ValueError("OMEGA_ALLOWED_HOSTS must contain at least one host.")
+        raise ValueError("EDUCATION_ALLOWED_HOSTS must contain at least one host.")
 
-    application.state.omega = OmegaGateway(
-        channel_token=channel_token
-        if channel_token is not None
-        else os.getenv("OMEGA_CHANNEL_TOKEN", ""),
-        reply_timeout_seconds=reply_timeout_seconds,
+    application.state.education = EducationUnit(
+        grounder=grounder if grounder is not None else ground_intent_with_groq
     )
     application.state.api_token = configured_api_token
 
@@ -112,13 +109,14 @@ def create_app(
     async def health(
         _: None = Depends(require_api_token),
     ) -> dict[str, str | bool | None]:
-        omega: OmegaGateway = application.state.omega
+        education: EducationUnit = application.state.education
         return {
-            "status": "ok" if omega.connected else "degraded",
-            "service": "omega-classroom-co-tutor",
-            "runtime": "Omega/PeTTa",
-            "omega_connected": omega.connected,
-            "lesson_active": omega.lesson is not None,
+            "status": "ok" if education.runtime_ready else "degraded",
+            "service": "codey-education-unit",
+            "runtime": "OpenCog Hyperon/MeTTa",
+            "runtime_ready": education.runtime_ready,
+            "lesson_active": education.lesson is not None,
+            "paused": education.paused,
         }
 
     @application.post("/api/lesson", response_model=LessonConfig)
@@ -126,60 +124,55 @@ def create_app(
         config: LessonConfig,
         _: None = Depends(require_api_token),
     ) -> LessonConfig:
-        omega: OmegaGateway = application.state.omega
+        education: EducationUnit = application.state.education
         try:
-            return omega.start_lesson(config)
+            return await education.start_lesson(config)
         except UnknownCurriculumStep as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
 
-    @application.post("/api/events", response_model=TutorTurn)
+    @application.post("/api/events")
     async def tutor(
         event: Event,
         _: None = Depends(require_api_token),
-    ) -> TutorTurn:
-        omega: OmegaGateway = application.state.omega
-        if omega.lesson is None:
-            raise HTTPException(
-                status_code=409,
-                detail="Start a lesson with POST /api/lesson before sending an event.",
-            )
+    ) -> dict[str, object]:
+        education: EducationUnit = application.state.education
         try:
-            turn = await omega.tutor(event)
+            turn = await education.tutor(event)
+        except NoActiveLesson as error:
+            raise HTTPException(status_code=409, detail=str(error)) from error
         except UnknownStudent as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
-        except OmegaPaused as error:
+        except UnitPaused as error:
             raise HTTPException(status_code=409, detail=str(error)) from error
-        except OmegaNotConnected as error:
-            raise HTTPException(status_code=503, detail=str(error)) from error
-        except OmegaReplyTimeout as error:
-            raise HTTPException(status_code=504, detail=str(error)) from error
-        except OmegaProtocolError as error:
+        except PolicyExecutionError as error:
             raise HTTPException(status_code=502, detail=str(error)) from error
-        return turn
+        except GroundingError as error:
+            raise HTTPException(status_code=502, detail=str(error)) from error
+        return turn.model_dump(mode="json")
 
     @application.get("/api/feed")
     async def feed(
         _: None = Depends(require_api_token),
     ) -> list[dict[str, object]]:
-        omega: OmegaGateway = application.state.omega
-        return [turn.model_dump(mode="json") for turn in omega.feed]
+        education: EducationUnit = application.state.education
+        return [episode.model_dump(mode="json") for episode in education.feed]
 
     @application.post("/api/pause")
     async def set_pause(
         request: PauseRequest,
         _: None = Depends(require_api_token),
     ) -> dict[str, bool]:
-        omega: OmegaGateway = application.state.omega
-        omega.set_paused(request.paused)
-        return {"paused": omega.paused}
+        education: EducationUnit = application.state.education
+        education.set_paused(request.paused)
+        return {"paused": education.paused}
 
-    @application.websocket("/api/omega")
-    async def omega_channel(websocket: WebSocket) -> None:
-        omega: OmegaGateway = application.state.omega
-        try:
-            await omega.serve_channel(websocket)
-        except WebSocketDisconnect:
-            pass
+    @application.post("/api/end-session")
+    async def end_session(
+        _: None = Depends(require_api_token),
+    ) -> dict[str, bool]:
+        education: EducationUnit = application.state.education
+        await education.end_lesson()
+        return {"ended": True}
 
     return application
 

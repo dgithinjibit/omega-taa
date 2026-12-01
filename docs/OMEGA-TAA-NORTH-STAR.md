@@ -1,4 +1,9 @@
-# OMEGA TAA — Product North Star and Marketplace Service Specification
+# OMEGA TAA — Historical Omega Product Specification
+
+> **Historical document:** This describes the previous Omega/PeTTa design and
+> is not the active runtime or implementation guide. The current sole runtime
+> is OpenCog Hyperon/MeTTa; see [the Education Unit specification](./CODEY-EDUCATION-UNIT-SPEC.md)
+> and [the root README](../README.md) for the current design.
 
 **Status:** Product direction for review; not a marketplace submission or a
 production-readiness claim

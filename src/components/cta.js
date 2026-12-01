@@ -9,12 +9,12 @@ export function renderCTA() {
           <span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse-slow"></span>
           MVP · Not for real learner data
         </div>
-        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink-100 leading-tight">Test the Omega co-tutor loop.</h2>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink-100 leading-tight">Test the MeTTa co-tutor loop.</h2>
         <p class="mt-6 text-lg text-ink-400 max-w-2xl mx-auto leading-relaxed">
-          The prototype forwards a synthetic AI-literacy question to the
-          Omega/PeTTa runtime, which is configured to use Groq and the classroom
-          MeTTa skills. The real Omega image and Groq tool-call path have not
-          yet been verified end to end. Use synthetic text only.
+          Hyperon imports the pinned curriculum graph and runs a fixed MeTTa
+          question → hint → explanation policy. Python calls Groq only to
+          ground the selected intent; session episodes are cleared when the
+          lesson ends. Use synthetic text only.
         </p>
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a href="#demo" class="group inline-flex items-center gap-2 bg-brand-400 hover:bg-brand-300 text-ink-950 font-semibold px-7 py-3.5 rounded-xl transition-all hover:scale-[1.02]">
@@ -25,7 +25,7 @@ export function renderCTA() {
         </div>
         <div class="mt-14 grid grid-cols-3 gap-4 max-w-lg mx-auto">
           ${[
-            { label: 'Agent runtime', value: 'Omega / PeTTa' },
+            { label: 'Agent runtime', value: 'Hyperon / MeTTa' },
             { label: 'Model provider', value: 'Groq Cloud' },
             { label: 'Real learner data', value: 'Not approved' },
           ].map(item => `
@@ -65,7 +65,7 @@ export function renderFooter() {
         </div>
         <div class="mt-8 pt-8 border-t border-ink-800/40 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p class="text-xs text-ink-600">OMEGA TAA · Synthetic classroom co-tutor prototype.</p>
-          <p class="text-xs text-ink-600 font-mono">Omega / PeTTa · MeTTa skills · Groq-compatible provider</p>
+          <p class="text-xs text-ink-600 font-mono">Hyperon AtomSpace · MeTTa policy · Groq grounding</p>
         </div>
       </div>
     </footer>

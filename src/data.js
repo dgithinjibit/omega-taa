@@ -97,25 +97,25 @@ export const courseModules = [
 export const principles = [
   { title: 'Glass-Box First', description: 'No pedagogical action without a traceable inference chain. If we cannot explain it, we do not act on it.', icon: 'eye' },
   { title: 'Teacher-in-the-Loop', description: 'The agent suggests, nudges, and surfaces. The teacher authorizes high-stakes interventions.', icon: 'users' },
-  { title: 'Data Minimization', description: 'Development uses synthetic text. The demo sends submitted text through Omega to the configured model provider; no real learner data is approved.', icon: 'lock' },
+  { title: 'Data Minimization', description: 'Development uses synthetic text. Submitted text is sent to Groq and kept in bounded, in-memory session episodes; no real learner data is approved.', icon: 'lock' },
   { title: 'No Learner Profiles', description: 'Cross-lesson student memory is a future idea, not an MVP feature. This prototype holds only one in-memory lesson.', icon: 'luggage' },
   { title: 'Curriculum-Grounded', description: 'The co-tutor has bounded skills for checking and explaining the approved AI-literacy lesson content. Model responses still require review.', icon: 'bookOpen' },
-  { title: 'Graceful Failure', description: 'If the Omega runtime or API is unavailable, the demo reports the failure; there is no Python reasoner or offline tutor fallback.', icon: 'wifiOff' },
+  { title: 'Graceful Failure', description: 'If Hyperon, MeTTa policy execution, or Groq grounding fails, the API reports the failure; there is no offline tutor fallback.', icon: 'wifiOff' },
 ];
 
 export const architectureLayers = [
-  { name: 'Input', tech: 'Synthetic text · HTTP classroom adapter', description: 'The demo sends one synthetic lesson event through a typed API to the live Omega runtime. Jitsi, audio capture, and speech recognition are not connected.', color: 'accent' },
-  { name: 'Agent runtime', tech: 'Omega / PeTTa · LLM tool loop', description: 'Omega owns the agent loop and uses its configured provider. In this profile the generic OpenAI client targets Groq Cloud; no OpenAI API key is used.', color: 'brand' },
-  { name: 'Co-tutor skills', tech: 'Restricted MeTTa + bounded NAL/PLN', description: 'Omega exposes fixed curriculum skills and two bounded proof cases. Actual engine premises and results are returned separately; no arbitrary MeTTa tool is exposed.', color: 'accent' },
-  { name: 'Classroom boundary', tech: 'Authenticated, request-correlated WebSocket', description: 'The Python service validates lesson roster and pause state, transports replies and runtime-reported inference evidence, and does not atomize learner text or infer learner traits.', color: 'brand' },
-  { name: 'Data handling', tech: 'Synthetic-only development profile', description: 'Omega may retain conversation history according to its runtime configuration. Review and disable or bound that behavior before using learner data.', color: 'accent' },
+  { name: 'Input', tech: 'Synthetic text · authenticated HTTP API', description: 'The demo sends synthetic lesson events to the Education Unit. Jitsi, audio capture, and speech recognition are not connected.', color: 'accent' },
+  { name: 'Agent runtime', tech: 'OpenCog Hyperon AtomSpace', description: 'Hyperon imports the pinned curriculum graph and maintains an isolated in-memory AtomSpace per learner session.', color: 'brand' },
+  { name: 'Co-tutor policy', tech: 'MeTTa · question → hint → explain', description: 'A deterministic MeTTa program selects the teaching intent using fixed turn thresholds. Python does not choose the move.', color: 'accent' },
+  { name: 'Grounding', tech: 'Python adapter · Groq API', description: 'Python sends only the selected intent, curriculum context, and synthetic learner input to Groq; the result returns as a typed GroundedLink.', color: 'brand' },
+  { name: 'Data handling', tech: 'Bounded in-memory episodic atoms', description: 'Interactions are recorded with explicit STI/LTI links and cleared when the lesson session ends. These are Atomese metadata links, not Classic AtomSpace attention values.', color: 'accent' },
 ];
 
 export const stats = [
-  { value: 'Omega', label: 'Agent runtime' },
+  { value: 'Hyperon', label: 'Agent runtime' },
   { value: 'MeTTa', label: 'Co-tutor skills' },
   { value: 'Groq', label: 'Model provider' },
-  { value: '0', label: 'Python tutoring rules' },
+  { value: '0', label: 'Python policy rules' },
 ];
 
 export const levelStyles = {

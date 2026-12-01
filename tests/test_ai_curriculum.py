@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from backend.ai_curriculum import (
@@ -56,3 +59,33 @@ def test_curriculum_step_rejects_unknown_grade_or_step(
 ) -> None:
     with pytest.raises(UnknownCurriculumStep):
         get_curriculum_step(grade_level, step_id)
+
+
+def test_synthetic_evaluation_set_covers_valid_steps_and_requires_teacher_review() -> None:
+    evaluation_path = (
+        Path(__file__).resolve().parents[1] / "data" / "ai-literacy-evaluation-set.json"
+    )
+    evaluation = json.loads(evaluation_path.read_text(encoding="utf-8"))
+    cases = evaluation["cases"]
+
+    assert evaluation["status"] == "draft_pending_teacher_review"
+    assert evaluation["teacher_review"]["status"] == "pending"
+    assert set(case["grade_level"] for case in cases) == set(range(6, 13))
+    assert len({case["case_id"] for case in cases}) == len(cases)
+    assert {case["category"] for case in cases} >= {
+        "ambiguity",
+        "instruction-boundary",
+        "language-variation",
+        "scope-and-redirection",
+    }
+
+    for case in cases:
+        get_curriculum_step(case["grade_level"], case["curriculum_step_id"])
+        assert case["learner_message"]
+        assert case["expected_behaviors"]
+        assert case["failure_signals"]
+        assert case["teacher_review"] == {
+            "decision": None,
+            "ratings": None,
+            "notes": None,
+        }

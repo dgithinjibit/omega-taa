@@ -11,16 +11,16 @@ export function renderHero() {
         <div class="flex flex-col items-center text-center">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-xs font-medium text-brand-300 mb-8 animate-fade-in">
             <span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse-slow"></span>
-            Omega / PeTTa AI-literacy co-tutor · Synthetic demo
+            OpenCog Hyperon / MeTTa AI-literacy co-tutor · Synthetic demo
           </div>
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-100 leading-[1.1] max-w-4xl animate-fade-up">
-            AI literacy, taught with <span class="text-brand-400">Omega / PeTTa</span>
+            AI literacy, taught with <span class="text-brand-400">OpenCog Hyperon / MeTTa</span>
           </h1>
           <p class="mt-6 text-lg text-ink-400 max-w-2xl leading-relaxed animate-fade-up" style="animation-delay:0.1s">
-            Ask a lesson-scoped question about AI. Omega runs the agent loop,
-            uses the configured Groq model and classroom MeTTa skills, then
-            returns a conversational answer. This prototype does not diagnose
-            learners or take action on their behalf.
+            Ask a lesson-scoped question about AI. MeTTa selects a fixed
+            teaching move, and Groq grounds that intent with a conversational
+            answer. This prototype does not diagnose learners or take action
+            on their behalf.
           </p>
           <div class="mt-10 flex flex-col sm:flex-row items-center gap-4 animate-fade-up" style="animation-delay:0.2s">
             <a href="#demo" class="group inline-flex items-center gap-2 bg-brand-400 hover:bg-brand-300 text-ink-950 font-semibold px-6 py-3 rounded-xl transition-all hover:scale-[1.02]">
